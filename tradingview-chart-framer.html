@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradingView Chart Framer — [MGC] DECODED</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    body {
+      background: #14121d;
+      color: #f1f5f9;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+    }
+    .font-mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+    input[type="range"] {
+      accent-color: #a7c957;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+    <!-- Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-[#353242] pb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-[#292831] border border-[#a7c957]/50 flex items-center justify-center font-mono text-xs font-extrabold text-[#a7c957]">
+          TV
+        </div>
+        <div>
+          <h1 class="font-mono text-sm sm:text-base font-extrabold tracking-tight">
+            <span class="text-[#a7c957]">[MGC]</span> CHART FRAMER
+          </h1>
+          <p class="text-[11px] font-mono text-slate-400">
+            Standalone TradingView crop &amp; export · Recap generator untouched
+          </p>
+        </div>
+      </div>
+      <div
+        id="specBadge"
+        class="px-2.5 py-1 rounded-md bg-[#292831] border border-[#353242] font-mono text-[11px] font-bold text-[#a7c957]"
+      >
+        1080×1350 · 4:5
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Controls -->
+      <section class="lg:col-span-5 xl:col-span-4 rounded-2xl bg-[#1b1826] border border-[#353242] p-4 space-y-4 shadow-xl">
+        <!-- Status Banner -->
+        <div
+          id="statusBox"
+          class="hidden rounded-xl bg-[#221f2e] border border-[#a7c957]/40 px-3 py-2 text-xs font-mono text-slate-200 flex items-center justify-between gap-2"
+        >
+          <span id="statusMsg" class="truncate">Ready</span>
+          <button
+            id="btnCloseStatus"
+            type="button"
+            class="text-slate-400 hover:text-white cursor-pointer"
+            aria-label="Close status"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Upload / Paste -->
+        <div
+          id="dropZone"
+          class="rounded-xl border-2 border-dashed border-[#474359] hover:border-[#a7c957]/70 bg-[#221f2e] p-4 text-center space-y-2.5 transition"
+        >
+          <p class="text-xs font-semibold text-slate-200">
+            Drop TradingView screenshot, paste (<span class="font-mono text-[#a7c957]">Ctrl+V</span>), or choose file
+          </p>
+          <div class="flex items-center justify-center gap-2">
+            <label
+              for="chartFileInput"
+              class="inline-block px-3.5 py-2 rounded-lg bg-[#a7c957] hover:bg-[#b9dc67] text-[#14121d] font-mono text-xs font-extrabold cursor-pointer transition"
+            >
+              Upload Chart
+            </label>
+            <button
+              id="btnPasteChart"
+              type="button"
+              class="px-3.5 py-2 rounded-lg bg-[#292831] hover:bg-[#353242] border border-[#a7c957]/50 text-[#a7c957] font-mono text-xs font-extrabold cursor-pointer transition"
+            >
+              Paste Image
+            </button>
+          </div>
+          <input id="chartFileInput" type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <!-- Output Ratio -->
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
+            Output Ratio (Matches X Grid)
+          </label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-ratio="4:5" class="ratio-btn py-2 rounded-lg border font-mono text-xs font-bold cursor-pointer">
+              4:5 Card
+            </button>
+            <button type="button" data-ratio="1:1" class="ratio-btn py-2 rounded-lg border font-mono text-xs font-bold cursor-pointer">
+              1:1 Square
+            </button>
+            <button type="button" data-ratio="16:9" class="ratio-btn py-2 rounded-lg border font-mono text-xs font-bold cursor-pointer">
+              16:9 Wide
+            </button>
+          </div>
+        </div>
+
+        <!-- Crop / Pan Controls -->
+        <div class="space-y-2.5 pt-2 border-t border-[#353242]">
+          <div>
+            <div class="flex justify-between text-[11px] font-mono text-slate-400 mb-1">
+              <span>Zoom</span>
+              <span id="zoomLabel" class="text-[#a7c957]">125%</span>
+            </div>
+            <input id="zoomSlider" type="range" min="100" max="320" step="1" value="125" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] font-mono text-slate-400 mb-1">
+              <span>Pan X</span>
+              <span id="panXLabel" class="text-[#a7c957]">0px</span>
+            </div>
+            <input id="panXSlider" type="range" min="-900" max="900" step="2" value="0" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] font-mono text-slate-400 mb-1">
+              <span>Pan Y</span>
+              <span id="panYLabel" class="text-[#a7c957]">0px</span>
+            </div>
+            <input id="panYSlider" type="range" min="-900" max="900" step="2" value="0" class="w-full" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnFit" type="button" class="py-1.5 rounded-lg bg-[#292831] hover:bg-[#353242] border border-[#474359] font-mono text-[11px] font-bold cursor-pointer">
+              Fit Width
+            </button>
+            <button id="btnCenter" type="button" class="py-1.5 rounded-lg bg-[#292831] hover:bg-[#353242] border border-[#474359] font-mono text-[11px] font-bold text-[#a7c957] cursor-pointer">
+              Center Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Branding Header, Asset Icon & Callout -->
+        <div class="space-y-3 pt-2 border-t border-[#353242]">
+          <div>
+            <label for="assetSelect" class="block text-[11px] font-mono font-bold text-slate-400 mb-1">
+              Asset Icon (Top-Right Badge)
+            </label>
+            <select
+              id="assetSelect"
+              class="w-full rounded-xl bg-[#292831] border border-[#474359] px-3 py-2 font-mono text-xs font-bold text-slate-100 cursor-pointer"
+            >
+              <option value="MGC">MGC — GOLD</option>
+              <option value="MCL">MCL — CRUDE</option>
+              <option value="MES">MES — SP500</option>
+              <option value="MNQ">MNQ — Nasdaq</option>
+              <option value="MYM">MYM — DOW</option>
+              <option value="6B">6B — Pound</option>
+              <option value="6E">6E — Euro</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2.5">
+            <div>
+              <label for="propFirmInput" class="block text-[11px] font-mono font-bold text-slate-400 mb-1">
+                Prop Firm Line
+              </label>
+              <input
+                id="propFirmInput"
+                type="text"
+                value="Traders Launch $100k / Pip Farm $50k"
+                class="w-full rounded-xl bg-[#292831] border border-[#474359] px-3 py-2 font-mono text-xs text-slate-100"
+              />
+            </div>
+            <div>
+              <label for="frameworkInput" class="block text-[11px] font-mono font-bold text-slate-400 mb-1">
+                Framework Line
+              </label>
+              <input
+                id="frameworkInput"
+                type="text"
+                value="Quarterly Theory / 7H Profiles"
+                class="w-full rounded-xl bg-[#292831] border border-[#474359] px-3 py-2 font-mono text-xs text-slate-100"
+              />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-2 min-w-0">
+              <img
+                id="avatarThumb"
+                alt="[MGC] DECODED avatar"
+                class="w-8 h-8 rounded-lg border border-[#a7c957]/40 object-cover bg-[#292831]"
+              />
+              <span class="text-[11px] font-mono font-bold text-slate-300 truncate">Header Avatar</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label
+                for="avatarFileInput"
+                class="px-2.5 py-1.5 rounded-lg bg-[#292831] hover:bg-[#353242] border border-[#474359] text-[11px] font-mono font-bold text-slate-200 cursor-pointer"
+              >
+                Upload
+              </label>
+              <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+              <button
+                id="btnResetAvatar"
+                type="button"
+                class="px-2.5 py-1.5 rounded-lg bg-[#292831] hover:bg-[#353242] border border-[#474359] text-[11px] font-mono font-bold text-[#a7c957] cursor-pointer"
+              >
+                Default
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <div>
+              <label for="tickerInput" class="block text-[11px] font-mono font-bold text-slate-400 mb-1">
+                Ticker
+              </label>
+              <input
+                id="tickerInput"
+                type="text"
+                value="$GC"
+                class="w-full rounded-xl bg-[#292831] border border-[#474359] px-3 py-2 font-mono text-xs font-bold text-slate-100"
+              />
+            </div>
+            <div>
+              <label for="calloutInput" class="block text-[11px] font-mono font-bold text-slate-400 mb-1">
+                Tiny Callout
+              </label>
+              <input
+                id="calloutInput"
+                type="text"
+                value="10am sweep → FVG → SL"
+                class="w-full rounded-xl bg-[#292831] border border-[#474359] px-3 py-2 font-mono text-xs text-slate-100"
+              />
+            </div>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-xs font-mono text-slate-200 cursor-pointer">
+            <input id="showHeaderToggle" type="checkbox" checked class="w-4 h-4 accent-[#a7c957]" />
+            <span>Show [MGC] header &amp; asset icon</span>
+          </label>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <label class="inline-flex items-center gap-2 text-xs font-mono text-slate-200 cursor-pointer">
+              <input id="darkFrameToggle" type="checkbox" checked class="w-4 h-4 accent-[#a7c957]" />
+              <span>Lime corner brackets</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs font-mono text-slate-200 cursor-pointer">
+              <input id="invertLightToggle" type="checkbox" class="w-4 h-4 accent-[#a7c957]" />
+              <span>Invert light chart</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button
+            id="btnDownload"
+            type="button"
+            class="py-2.5 rounded-xl bg-[#a7c957] hover:bg-[#b9dc67] text-[#14121d] font-mono text-xs font-extrabold uppercase tracking-wider cursor-pointer"
+          >
+            Download PNG
+          </button>
+          <button
+            id="btnCopy"
+            type="button"
+            class="py-2.5 rounded-xl bg-[#292831] hover:bg-[#353242] border border-[#a7c957]/45 text-slate-100 font-mono text-xs font-bold uppercase tracking-wider cursor-pointer"
+          >
+            Copy Image
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Preview -->
+      <section class="lg:col-span-7 xl:col-span-8 flex flex-col items-center">
+        <div class="w-full max-w-[560px] rounded-2xl bg-[#1b1826] border border-[#353242] p-3 sm:p-4 shadow-2xl space-y-2">
+          <div id="previewFrame" class="relative w-full aspect-[4/5] rounded-xl overflow-hidden bg-[#0e1017] border border-[#474359]">
+            <canvas
+              id="chartCanvas"
+              class="w-full h-full block cursor-grab active:cursor-grabbing touch-none"
+            ></canvas>
+          </div>
+          <p class="text-[11px] font-mono text-slate-400 text-center">
+            Drag to crop/reframe · Mouse wheel to zoom · Clean 1:1 TradingView export
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const SPECS = {
+        "4:5": { w: 1080, h: 1350, cssAspect: "4 / 5" },
+        "1:1": { w: 1080, h: 1080, cssAspect: "1 / 1" },
+        "16:9": { w: 1600, h: 900, cssAspect: "16 / 9" }
+      };
+
+      const ASSETS = {
+        MGC: { code: "MGC", symbolBelow: "GOLD" },
+        MCL: { code: "MCL", symbolBelow: "CRUDE" },
+        MES: { code: "MES", symbolBelow: "" },
+        MNQ: { code: "MNQ", symbolBelow: "" },
+        MYM: { code: "MYM", symbolBelow: "" },
+        "6B": { code: "6B", symbolBelow: "Pound" },
+        "6E": { code: "6E", symbolBelow: "Euro" }
+      };
+
+      function buildDefaultAvatarDataUrl() {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+          <rect width="512" height="512" fill="#292831"/>
+          <path d="M128 134 H96 V318 H128" fill="none" stroke="#a7c957" stroke-width="18" stroke-linecap="square"/>
+          <path d="M384 134 H416 V318 H384" fill="none" stroke="#a7c957" stroke-width="18" stroke-linecap="square"/>
+          <text x="256" y="262" text-anchor="middle" fill="#e6f7ea" font-family="JetBrains Mono, Inter, monospace" font-size="98" font-weight="800" letter-spacing="2">MGC</text>
+          <text x="256" y="382" text-anchor="middle" fill="#dcfce7" font-family="JetBrains Mono, Inter, monospace" font-size="30" font-weight="700" letter-spacing="11">DECODED</text>
+        </svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+
+      const defaultAvatarUrl = buildDefaultAvatarDataUrl();
+
+      const state = {
+        ratio: "4:5",
+        img: null,
+        zoom: 1.25,
+        panX: 0,
+        panY: 0,
+        asset: "MGC",
+        propFirm: "Traders Launch $100k / Pip Farm $50k",
+        framework: "Quarterly Theory / 7H Profiles",
+        showHeader: true,
+        avatarDataUrl: defaultAvatarUrl,
+        avatarImg: null,
+        ticker: "$GC",
+        callout: "10am sweep → FVG → SL",
+        darkFrame: true,
+        invertLight: false
+      };
+
+      const els = {
+        specBadge: document.getElementById("specBadge"),
+        statusBox: document.getElementById("statusBox"),
+        statusMsg: document.getElementById("statusMsg"),
+        btnCloseStatus: document.getElementById("btnCloseStatus"),
+        dropZone: document.getElementById("dropZone"),
+        chartFileInput: document.getElementById("chartFileInput"),
+        btnPasteChart: document.getElementById("btnPasteChart"),
+        ratioButtons: Array.from(document.querySelectorAll(".ratio-btn")),
+        zoomSlider: document.getElementById("zoomSlider"),
+        zoomLabel: document.getElementById("zoomLabel"),
+        panXSlider: document.getElementById("panXSlider"),
+        panXLabel: document.getElementById("panXLabel"),
+        panYSlider: document.getElementById("panYSlider"),
+        panYLabel: document.getElementById("panYLabel"),
+        btnFit: document.getElementById("btnFit"),
+        btnCenter: document.getElementById("btnCenter"),
+        assetSelect: document.getElementById("assetSelect"),
+        propFirmInput: document.getElementById("propFirmInput"),
+        frameworkInput: document.getElementById("frameworkInput"),
+        avatarThumb: document.getElementById("avatarThumb"),
+        avatarFileInput: document.getElementById("avatarFileInput"),
+        btnResetAvatar: document.getElementById("btnResetAvatar"),
+        showHeaderToggle: document.getElementById("showHeaderToggle"),
+        tickerInput: document.getElementById("tickerInput"),
+        calloutInput: document.getElementById("calloutInput"),
+        darkFrameToggle: document.getElementById("darkFrameToggle"),
+        invertLightToggle: document.getElementById("invertLightToggle"),
+        btnDownload: document.getElementById("btnDownload"),
+        btnCopy: document.getElementById("btnCopy"),
+        previewFrame: document.getElementById("previewFrame"),
+        canvas: document.getElementById("chartCanvas")
+      };
+
+      const ctx = els.canvas.getContext("2d");
+
+      function notify(msg, isError) {
+        els.statusMsg.textContent = msg;
+        els.statusBox.classList.remove("hidden");
+        els.statusBox.classList.toggle("border-rose-500/60", Boolean(isError));
+        els.statusBox.classList.toggle("text-rose-200", Boolean(isError));
+      }
+
+      function syncUI() {
+        const spec = SPECS[state.ratio];
+        els.specBadge.textContent = `${spec.w}×${spec.h} · ${state.ratio}`;
+        els.previewFrame.style.aspectRatio = spec.cssAspect;
+        els.zoomSlider.value = String(Math.round(state.zoom * 100));
+        els.zoomLabel.textContent = `${Math.round(state.zoom * 100)}%`;
+        els.panXSlider.value = String(Math.round(state.panX));
+        els.panXLabel.textContent = `${Math.round(state.panX)}px`;
+        els.panYSlider.value = String(Math.round(state.panY));
+        els.panYLabel.textContent = `${Math.round(state.panY)}px`;
+
+        els.ratioButtons.forEach(function (btn) {
+          const active = btn.getAttribute("data-ratio") === state.ratio;
+          btn.className =
+            "ratio-btn py-2 rounded-lg border font-mono text-xs font-bold cursor-pointer " +
+            (active
+              ? "bg-[#a7c957] text-[#14121d] border-[#a7c957]"
+              : "bg-[#292831] text-slate-200 border-[#474359] hover:bg-[#353242]");
+        });
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + radius, y);
+        c.arcTo(x + w, y, x + w, y + h, radius);
+        c.arcTo(x + w, y + h, x, y + h, radius);
+        c.arcTo(x, y + h, x, y, radius);
+        c.arcTo(x, y, x + w, y, radius);
+        c.closePath();
+      }
+
+      function drawCleanAssetSymbol(c, assetCode, cx, cy, size, strokeColor) {
+        c.save();
+        c.translate(cx, cy);
+        c.strokeStyle = strokeColor;
+        c.fillStyle = strokeColor;
+        c.lineWidth = Math.max(4, size * 0.08);
+        c.lineCap = "round";
+        c.lineJoin = "round";
+        const s = size * 0.45;
+
+        if (assetCode === "MGC") {
+          c.save();
+          c.rotate(-0.48);
+          const w = s * 1.48;
+          const h = s * 0.54;
+          const bevel = s * 0.16;
+          c.beginPath();
+          c.moveTo(-w / 2 + bevel, -h / 2);
+          c.lineTo(w / 2 - bevel, -h / 2);
+          c.lineTo(w / 2, h / 2);
+          c.lineTo(-w / 2, h / 2);
+          c.closePath();
+          c.stroke();
+          c.restore();
+        } else if (assetCode === "MCL") {
+          c.beginPath();
+          c.moveTo(0, -s * 0.96);
+          c.bezierCurveTo(s * 0.72, -s * 0.14, s * 0.78, s * 0.82, 0, s * 0.94);
+          c.bezierCurveTo(-s * 0.78, s * 0.82, -s * 0.72, -s * 0.14, 0, -s * 0.96);
+          c.closePath();
+          c.stroke();
+        } else if (assetCode === "MES") {
+          c.font = `800 ${Math.round(size * 0.34)}px "JetBrains Mono", monospace`;
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText("SP500", 0, 2);
+        } else if (assetCode === "MNQ") {
+          c.font = `800 ${Math.round(size * 0.32)}px "JetBrains Mono", monospace`;
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText("Nasdaq", 0, 2);
+        } else if (assetCode === "MYM") {
+          c.font = `800 ${Math.round(size * 0.38)}px "JetBrains Mono", monospace`;
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText("DOW", 0, 2);
+        } else if (assetCode === "6B") {
+          c.font = `800 ${Math.round(size * 0.68)}px "Inter", sans-serif`;
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText("£", 0, 2);
+        } else if (assetCode === "6E") {
+          c.font = `800 ${Math.round(size * 0.68)}px "Inter", sans-serif`;
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText("€", 0, 2);
+        }
+        c.restore();
+      }
+
+      function render() {
+        const spec = SPECS[state.ratio];
+        if (els.canvas.width !== spec.w || els.canvas.height !== spec.h) {
+          els.canvas.width = spec.w;
+          els.canvas.height = spec.h;
+        }
+
+        ctx.fillStyle = "#0e1017";
+        ctx.fillRect(0, 0, spec.w, spec.h);
+
+        if (state.img) {
+          const iw = state.img.naturalWidth || state.img.width;
+          const ih = state.img.naturalHeight || state.img.height;
+          if (iw > 0 && ih > 0) {
+            const baseScale = Math.max(spec.w / iw, spec.h / ih);
+            const scale = baseScale * state.zoom;
+            const dw = iw * scale;
+            const dh = ih * scale;
+            const dx = (spec.w - dw) / 2 + state.panX;
+            const dy = (spec.h - dh) / 2 + state.panY;
+
+            ctx.save();
+            if (state.invertLight) {
+              ctx.filter = "invert(0.92) hue-rotate(180deg) contrast(1.06)";
+            }
+            ctx.drawImage(state.img, dx, dy, dw, dh);
+            ctx.restore();
+          }
+        } else {
+          ctx.fillStyle = "rgba(148, 163, 184, 0.55)";
+          ctx.font = '700 28px "JetBrains Mono", monospace';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("Drop or paste TradingView chart (Ctrl+V)", spec.w / 2, spec.h / 2);
+        }
+
+        // Corner Brackets
+        if (state.darkFrame) {
+          const pad = 26;
+          const len = 64;
+          ctx.save();
+          ctx.strokeStyle = "rgba(167, 201, 87, 0.72)";
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.moveTo(pad, pad + len);
+          ctx.lineTo(pad, pad);
+          ctx.lineTo(pad + len, pad);
+          ctx.moveTo(spec.w - pad - len, pad);
+          ctx.lineTo(spec.w - pad, pad);
+          ctx.lineTo(spec.w - pad, pad + len);
+          ctx.moveTo(pad, spec.h - pad - len);
+          ctx.lineTo(pad, spec.h - pad);
+          ctx.lineTo(pad + len, spec.h - pad);
+          ctx.moveTo(spec.w - pad - len, spec.h - pad);
+          ctx.lineTo(spec.w - pad, spec.h - pad);
+          ctx.lineTo(spec.w - pad, spec.h - pad - len);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Top Header + Asset Badge
+        if (state.showHeader) {
+          const padX = 56;
+          const topY = 56;
+          const avatarSize = 86;
+          const headerCenterY = topY + avatarSize / 2;
+          const assetSpec = ASSETS[state.asset] || ASSETS.MGC;
+
+          ctx.save();
+          roundRect(ctx, padX, topY, avatarSize, avatarSize, 20);
+          ctx.clip();
+          if (state.avatarImg) {
+            ctx.drawImage(state.avatarImg, padX, topY, avatarSize, avatarSize);
+          } else {
+            ctx.fillStyle = "#292831";
+            ctx.fillRect(padX, topY, avatarSize, avatarSize);
+          }
+          ctx.restore();
+
+          const headerTextX = padX + avatarSize + 22;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.font = '800 30px "JetBrains Mono", monospace';
+          ctx.fillStyle = "#a7c957";
+          ctx.fillText("[MGC] DECODED", headerTextX, headerCenterY - 26);
+
+          ctx.font = '600 19px "JetBrains Mono", monospace';
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillText(state.propFirm || "Traders Launch $100k / Pip Farm $50k", headerTextX, headerCenterY + 5);
+
+          ctx.font = '600 18px "JetBrains Mono", monospace';
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillText(state.framework || "Quarterly Theory / 7H Profiles", headerTextX, headerCenterY + 30);
+
+          const badgeX = spec.w - padX - avatarSize;
+          roundRect(ctx, badgeX, topY, avatarSize, avatarSize, 20);
+          ctx.fillStyle = "#a7c957";
+          ctx.fill();
+          drawCleanAssetSymbol(
+            ctx,
+            assetSpec.code,
+            badgeX + avatarSize / 2,
+            topY + avatarSize / 2,
+            avatarSize * 0.78,
+            "#14121d"
+          );
+
+          if (assetSpec.symbolBelow) {
+            ctx.font = '800 18px "JetBrains Mono", monospace';
+            ctx.fillStyle = "#f8fafc";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            ctx.fillText(assetSpec.symbolBelow, badgeX + avatarSize / 2, topY + avatarSize + 8);
+          }
+        }
+
+        // Bottom Callout Pill
+        const pillText = [state.ticker.trim(), state.callout.trim()].filter(Boolean).join(" · ");
+        if (pillText) {
+          ctx.save();
+          ctx.font = '700 22px "JetBrains Mono", monospace';
+          const tw = ctx.measureText(pillText).width;
+          const pw = Math.min(spec.w - 88, tw + 44);
+          const ph = 48;
+          const px = 44;
+          const py = spec.h - ph - 44;
+          roundRect(ctx, px, py, pw, ph, 12);
+          ctx.fillStyle = "rgba(14, 16, 23, 0.88)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(167, 201, 87, 0.55)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = "#f8fafc";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(pillText, px + 22, py + ph / 2 + 1, pw - 44);
+          ctx.restore();
+        }
+      }
+
+      function loadFile(file) {
+        if (!file || !file.type || !file.type.startsWith("image/")) {
+          notify("Please select an image file.", true);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onload = function () {
+            state.img = img;
+            state.zoom = 1.15;
+            state.panX = 0;
+            state.panY = 0;
+            syncUI();
+            render();
+            notify(`Loaded "${file.name || "pasted chart"}"`);
+          };
+          img.onerror = function () {
+            notify("Could not decode image.", true);
+          };
+          img.src = e.target.result;
+        };
+        reader.onerror = function () {
+          notify("Could not read file.", true);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      async function pasteFromClipboard() {
+        try {
+          if (!navigator.clipboard || typeof navigator.clipboard.read !== "function") {
+            notify("Click the page and press Ctrl+V to paste.", true);
+            return;
+          }
+          const items = await navigator.clipboard.read();
+          for (let i = 0; i < items.length; i++) {
+            const types = items[i].types || [];
+            const imgType = types.find(function (t) {
+              return t.startsWith("image/");
+            });
+            if (imgType) {
+              const blob = await items[i].getType(imgType);
+              loadFile(blob);
+              return;
+            }
+          }
+          notify("No image found in clipboard. Copy a TradingView screenshot first.", true);
+        } catch (err) {
+          notify("Clipboard access blocked—press Ctrl+V directly.", true);
+        }
+      }
+
+      // Event Bindings
+      els.btnCloseStatus.addEventListener("click", function () {
+        els.statusBox.classList.add("hidden");
+      });
+
+      els.chartFileInput.addEventListener("change", function (e) {
+        loadFile(e.target.files && e.target.files[0]);
+        e.target.value = "";
+      });
+
+      els.btnPasteChart.addEventListener("click", pasteFromClipboard);
+
+      window.addEventListener("paste", function (e) {
+        const items = (e.clipboardData && e.clipboardData.items) || [];
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type && items[i].type.startsWith("image/")) {
+            loadFile(items[i].getAsFile());
+            break;
+          }
+        }
+      });
+
+      els.dropZone.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        els.dropZone.classList.add("border-[#a7c957]");
+      });
+
+      els.dropZone.addEventListener("dragleave", function () {
+        els.dropZone.classList.remove("border-[#a7c957]");
+      });
+
+      els.dropZone.addEventListener("drop", function (e) {
+        e.preventDefault();
+        els.dropZone.classList.remove("border-[#a7c957]");
+        loadFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+      });
+
+      els.ratioButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.ratio = btn.getAttribute("data-ratio");
+          syncUI();
+          render();
+        });
+      });
+
+      els.zoomSlider.addEventListener("input", function () {
+        state.zoom = Number(els.zoomSlider.value) / 100;
+        syncUI();
+        render();
+      });
+
+      els.panXSlider.addEventListener("input", function () {
+        state.panX = Number(els.panXSlider.value);
+        syncUI();
+        render();
+      });
+
+      els.panYSlider.addEventListener("input", function () {
+        state.panY = Number(els.panYSlider.value);
+        syncUI();
+        render();
+      });
+
+      els.btnFit.addEventListener("click", function () {
+        state.zoom = 1.0;
+        state.panX = 0;
+        state.panY = 0;
+        syncUI();
+        render();
+      });
+
+      els.btnCenter.addEventListener("click", function () {
+        state.zoom = 1.25;
+        state.panX = 0;
+        state.panY = 0;
+        syncUI();
+        render();
+      });
+
+      els.assetSelect.addEventListener("change", function () {
+        state.asset = els.assetSelect.value;
+        render();
+      });
+
+      els.propFirmInput.addEventListener("input", function () {
+        state.propFirm = els.propFirmInput.value;
+        render();
+      });
+
+      els.frameworkInput.addEventListener("input", function () {
+        state.framework = els.frameworkInput.value;
+        render();
+      });
+
+      els.showHeaderToggle.addEventListener("change", function () {
+        state.showHeader = els.showHeaderToggle.checked;
+        render();
+      });
+
+      els.avatarFileInput.addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file || !file.type || !file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            state.avatarDataUrl = ev.target.result;
+            state.avatarImg = img;
+            els.avatarThumb.src = ev.target.result;
+            render();
+            notify("Updated header avatar.");
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      els.btnResetAvatar.addEventListener("click", function () {
+        const img = new Image();
+        img.onload = function () {
+          state.avatarDataUrl = defaultAvatarUrl;
+          state.avatarImg = img;
+          els.avatarThumb.src = defaultAvatarUrl;
+          render();
+          notify("Restored default avatar.");
+        };
+        img.src = defaultAvatarUrl;
+      });
+
+      els.tickerInput.addEventListener("input", function () {
+        state.ticker = els.tickerInput.value;
+        render();
+      });
+
+      els.calloutInput.addEventListener("input", function () {
+        state.callout = els.calloutInput.value;
+        render();
+      });
+
+      els.darkFrameToggle.addEventListener("change", function () {
+        state.darkFrame = els.darkFrameToggle.checked;
+        render();
+      });
+
+      els.invertLightToggle.addEventListener("change", function () {
+        state.invertLight = els.invertLightToggle.checked;
+        render();
+      });
+
+      // Canvas Drag & Wheel Pan/Zoom
+      let dragging = false;
+      let sx = 0;
+      let sy = 0;
+      let ox = 0;
+      let oy = 0;
+
+      els.canvas.addEventListener("mousedown", function (e) {
+        if (!state.img) return;
+        dragging = true;
+        sx = e.clientX;
+        sy = e.clientY;
+        ox = state.panX;
+        oy = state.panY;
+      });
+
+      window.addEventListener("mousemove", function (e) {
+        if (!dragging) return;
+        const rect = els.canvas.getBoundingClientRect();
+        const spec = SPECS[state.ratio];
+        state.panX = Math.max(-900, Math.min(900, ox + (e.clientX - sx) * (spec.w / rect.width)));
+        state.panY = Math.max(-900, Math.min(900, oy + (e.clientY - sy) * (spec.h / rect.height)));
+        syncUI();
+        render();
+      });
+
+      window.addEventListener("mouseup", function () {
+        dragging = false;
+      });
+
+      els.canvas.addEventListener(
+        "wheel",
+        function (e) {
+          if (!state.img) return;
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.06 : -0.06;
+          state.zoom = Math.max(1.0, Math.min(3.2, state.zoom + delta));
+          syncUI();
+          render();
+        },
+        { passive: false }
+      );
+
+      // Export Handlers
+      els.btnDownload.addEventListener("click", function () {
+        try {
+          render();
+          const link = document.createElement("a");
+          link.download = `mgcdecoded-chart-${state.ratio.replace(":", "x")}.png`;
+          link.href = els.canvas.toDataURL("image/png");
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          notify("Downloaded framed chart PNG.");
+        } catch (err) {
+          notify("Could not export PNG.", true);
+        }
+      });
+
+      els.btnCopy.addEventListener("click", async function () {
+        try {
+          render();
+          const blob = await new Promise(function (resolve) {
+            els.canvas.toBlob(resolve, "image/png");
+          });
+          if (!blob || !navigator.clipboard || typeof ClipboardItem === "undefined") {
+            notify("Use Download PNG instead.", true);
+            return;
+          }
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+          notify("Copied framed chart image.");
+        } catch (err) {
+          notify("Clipboard blocked—use Download PNG.", true);
+        }
+      });
+
+      // Initialize
+      els.avatarThumb.src = defaultAvatarUrl;
+      const defaultAvatarImg = new Image();
+      defaultAvatarImg.onload = function () {
+        state.avatarImg = defaultAvatarImg;
+        render();
+      };
+      defaultAvatarImg.src = defaultAvatarUrl;
+
+      syncUI();
+      render();
+    })();
+  </script>
+</body>
+</html>
