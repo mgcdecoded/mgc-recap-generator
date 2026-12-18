@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recap Generator — [MGC] DECODED</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+            mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"]
+          },
+          colors: {
+            terminal: {
+              950: "#14121d",
+              900: "#1b1826",
+              850: "#221f2e",
+              800: "#292831",
+              700: "#353242",
+              600: "#474359"
+            },
+            limeTerm: {
+              DEFAULT: "#a7c957",
+              bright: "#8ce043",
+              muted: "#7e993e"
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #14121d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #353242;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #474359;
+    }
+    input[type="range"] {
+      accent-color: #a7c957;
+    }
+  </style>
+</head>
+<body class="bg-terminal-950 text-slate-100 font-sans antialiased selection:bg-[#a7c957]/30 selection:text-[#a7c957] overflow-x-hidden">
+  <!-- Top Workspace Header -->
+  <header class="fixed top-0 inset-x-0 z-30 h-16 bg-[#14121d]/95 backdrop-blur border-b border-terminal-700/80 px-4 lg:px-6 flex items-center justify-between">
+    <div class="flex items-center gap-3 min-w-0">
+      <img
+        id="headerBrandAvatar"
+        alt="[MGC] DECODED logo"
+        class="w-9 h-9 rounded-lg border border-[#a7c957]/45 object-cover shrink-0 bg-[#292831]"
+      />
+      <div class="flex items-baseline gap-2 truncate">
+        <span class="font-mono font-extrabold text-sm sm:text-base tracking-tight text-slate-100">
+          <span class="text-[#a7c957]">[MGC]</span> DECODED
+        </span>
+        <span class="font-mono text-xs sm:text-sm font-bold text-[#a7c957] truncate">/ mgcdecoded</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button
+        id="btnOpenPreviewModal"
+        type="button"
+        class="px-3 py-1.5 rounded-lg bg-[#a7c957]/15 hover:bg-[#a7c957]/25 border border-[#a7c957]/50 font-mono text-xs font-bold text-[#a7c957] transition cursor-pointer"
+      >
+        Open Preview
+      </button>
+      <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#292831] border border-terminal-700 font-mono text-[11px] font-semibold text-[#a7c957]">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#a7c957]"></span>
+        1080×1350 · 4:5
+      </span>
+    </div>
+  </header>
+
+  <!-- Full-Resolution 1080x1350 Preview Modal -->
+  <div
+    id="previewModal"
+    class="hidden fixed inset-0 z-50 bg-[#14121d]/90 backdrop-blur-sm p-4 sm:p-6 flex items-center justify-center"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="previewModalTitle"
+  >
+    <div class="w-full max-w-[620px] rounded-2xl bg-terminal-900 border border-[#a7c957]/40 p-4 sm:p-5 shadow-2xl space-y-4 max-h-[95vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 id="previewModalTitle" class="font-mono text-sm font-extrabold text-[#a7c957]">
+            1080×1350 RECAP PREVIEW
+          </h3>
+          <p id="previewModalMeta" class="font-mono text-xs text-slate-400"></p>
+        </div>
+        <button
+          id="btnClosePreviewModal"
+          type="button"
+          class="px-3 py-1.5 rounded-lg bg-[#292831] hover:bg-terminal-700 border border-terminal-600/80 font-mono text-xs font-bold text-slate-200 cursor-pointer"
+        >
+          Close ✕
+        </button>
+      </div>
+
+      <div class="w-full aspect-[4/5] rounded-xl overflow-hidden bg-[#191624] border border-terminal-700">
+        <img
+          id="modalPreviewImage"
+          alt="Full 1080x1350 recap card preview"
+          class="w-full h-full object-contain block"
+        />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button
+          id="btnModalDownloadPng"
+          type="button"
+          class="py-2.5 px-4 rounded-xl bg-[#a7c957] hover:bg-[#b9dc67] text-[#14121d] font-extrabold text-xs uppercase tracking-wider cursor-pointer"
+        >
+          Download PNG
+        </button>
+        <button
+          id="btnModalCopyImage"
+          type="button"
+          class="py-2.5 px-4 rounded-xl bg-[#292831] hover:bg-terminal-700 text-slate-100 border border-[#a7c957]/45 font-bold text-xs uppercase tracking-wider cursor-pointer"
+        >
+          Copy Image
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Editor + Canvas Grid -->
+  <main class="pt-20 pb-8 max-w-[1440px] mx-auto px-4 lg:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Left Controls Sidebar -->
+    <section class="lg:col-span-5 xl:col-span-4 space-y-4">
+      <!-- Status Banner -->
+      <div
+        id="statusBanner"
+        class="hidden rounded-xl bg-terminal-850 border border-[#a7c957]/35 px-3.5 py-2.5 text-xs font-medium text-slate-200 flex items-center justify-between gap-2"
+      >
+        <span id="statusText" class="truncate">Ready</span>
+        <button
+          id="btnDismissStatus"
+          type="button"
+          class="text-slate-400 hover:text-slate-100 font-mono text-xs px-1 cursor-pointer shrink-0"
+          aria-label="Dismiss status"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Instrument, Framework, Prop Firm & Trade Levels -->
+      <div class="rounded-2xl bg-terminal-900 border border-terminal-700/80 p-4 space-y-3.5 shadow-lg">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Instrument &amp; Setup</h2>
+          <button
+            id="btnResetAsset"
+            type="button"
+            class="px-2.5 py-1 rounded-lg bg-[#292831] hover:bg-terminal-700 border border-terminal-600/70 text-[11px] font-semibold text-slate-300 hover:text-white transition cursor-pointer"
+          >
+            Reset Asset
+          </button>
+        </div>
+
+        <!-- Asset Selector -->
+        <div>
+          <label for="assetSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            Asset (Auto-saves per instrument)
+          </label>
+          <select
+            id="assetSelect"
+            class="w-full rounded-xl bg-[#292831] border border-terminal-600/80 focus:border-[#a7c957] focus:outline-none px-3 py-2.5 text-sm font-mono font-bold text-slate-100 cursor-pointer"
+          >
+            <option value="MGC">MGC — GOLD</option>
+            <option value="MCL">MCL — CRUDE</option>
+            <option value="MES">MES — SP500</option>
+            <option value="MNQ">MNQ — Nasdaq</option>
+            <option value="MYM">MYM — DOW</option>
+            <option value="6B">6B — £</option>
+            <option value="6E">6E — €</option>
+          </select>
+        </div>
+
+        <!-- Framework & Prop Firm Lines -->
+        <div class="grid grid-cols-1 gap-3">
+          <div>
+            <label for="frameworkInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+              Framework Line
+            </label>
+            <input
+              id="frameworkInput"
+              type="text"
+              class="w-full rounded-xl bg-[#292831] border border-terminal-600/80 focus:border-[#a7c957] focus:outline-none px-3 py-2 text-xs font-medium text-slate-100"
+              placeholder="Quarterly Theory / 7H Profiles"
+            />
+          </div>
+
+          <div>
+            <label for="propFirmInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+              Prop Firm Line (Below Framework)
+            </label>
+            <input
+              id="propFirmInput"
+              type="text"
+              class="w-full rounded-xl bg-[#292831] border border-terminal-600/80 focus:border-[#a7c957] focus:outline-none px-3 py-2 text-xs font-medium text-slate-100"
+              placeholder="Traders Launch $100k / Pip Farm $50k"
+            />
+          </div>
+        </div>
+
+        <!-- Session, Side & Contracts Dropdown (1 to 5, default 1) -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="sessionSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+              Session
+            </label>
+            <select
+              id="sessionSelect"
+              class="w-full rounded-xl bg-[#292831] border border-terminal-600/80 focus:border-[#a7c957] focus:outline-none px-2.5 py-2 text-xs font-semibold text-slate-100 cursor-pointer"
+            >
+              <option value="Asia">Asia</option>
+              <option value="London">London</option>
+              <option value="NY AM">NY AM</option>
+              <option value="NY PM">NY PM</option>
+              <option value="7H Cycle">7H Cycle</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="sideSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+              Direction
+            </label>
+            <select
+              id="sideSelect"
+              class="w-full rounded-xl bg-[#292831] border border-terminal-600/80 focus:border-[#a7c957] focus:outline-none px-2.5 py-2 text-xs font-semibold text-slate-100 cursor-pointer"
+            >
+              <option value="LONG">LONG</option>
+              <option value="SHORT">SHORT</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="contractsSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+              Contracts
+            </label>
+            <select
+              id="contractsSelect"
+              class="w-full rounded-xl bg-[#292831] border border-terminal-600/80 focus:border-[#a7c957] focus:outline-none px-2.5 py-2 text-xs font-mono font-bold text-slate-100 cursor-pointer"
+            >
+              <option value="1" selected>1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Entry, Exit & Stop Inputs -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="entryInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+              Entry
+            </label>
+            <input
+              id="entryInput"
+              type="number"
+              step="any"
+              class="w-full rounded-xl bg-[#292831] border border-terminal-600/80 focus:border-[#a7c957] focus:outline-none px-2.5 py-2 text-xs font-mono font-semibold text-slate-100"
+            />
+          </div>
+
+          <div>
+            <label for="exitInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+              Exit
+            </label>
+            <input
+              id="exitInput"
+              type="number"
+              step="any"
+              class="w-full rounded-xl bg-[#292831] border border-terminal-600/80 focus:border-[#a7c957] focus:outline-none px-2.5 py-2 text-xs font-mono font-semibold text-slate-100"
+            />
+          </div>
+
+          <div>
+            <label for="stopInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+              Stop
+            </label>
+            <input
+              id="stopInput"
+              type="number"
+              step="any"
+              class="w-full rounded-xl bg-[#292831] border border-terminal-600/80 focus:border-[#a7c957] focus:outline-none px-2.5 py-2 text-xs font-mono font-semibold text-slate-100"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Calendar Date / Day Picker -->
+      <div class="rounded-2xl bg-terminal-900 border border-terminal-700/80 p-4 space-y-3 shadow-lg">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Trade Date &amp; Day</span>
+          <span id="selectedDateBadge" class="font-mono text-xs font-bold text-[#a7c957]"></span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <button
+            id="btnPrevMonth"
+            type="button"
+            class="px-3 py-1.5 rounded-lg bg-[#292831] hover:bg-terminal-700 border border-terminal-600/70 text-xs font-mono font-bold text-slate-200 cursor-pointer"
+          >
+            ‹
+          </button>
+          <span id="calendarMonthLabel" class="text-xs font-mono font-bold text-slate-200"></span>
+          <button
+            id="btnNextMonth"
+            type="button"
+            class="px-3 py-1.5 rounded-lg bg-[#292831] hover:bg-terminal-700 border border-terminal-600/70 text-xs font-mono font-bold text-slate-200 cursor-pointer"
+          >
+            ›
+          </button>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-mono font-bold text-slate-400">
+          <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+        </div>
+        <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1"></div>
+      </div>
+
+      <!-- Layout, Hide Stats, Hide PNL, Avatar & Background Gallery -->
+      <div class="rounded-2xl bg-terminal-900 border border-terminal-700/80 p-4 space-y-3.5 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Layout &amp; Display</h2>
+          <div class="flex items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input
+                id="hidePnlToggle"
+                type="checkbox"
+                class="w-4 h-4 rounded accent-[#a7c957] cursor-pointer"
+              />
+              <span class="text-xs font-semibold text-[#a7c957]">Hide PNL</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input
+                id="hideStatsToggle"
+                type="checkbox"
+                class="w-4 h-4 rounded accent-[#a7c957] cursor-pointer"
+              />
+              <span class="text-xs font-semibold text-[#a7c957]">Hide stats</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Layout Modes -->
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            data-layout="2x2"
+            class="layout-btn px-2 py-2 rounded-xl border text-[11px] font-mono font-bold transition cursor-pointer"
+          >
+            Compact 2x2
+          </button>
+          <button
+            type="button"
+            data-layout="row4"
+            class="layout-btn px-2 py-2 rounded-xl border text-[11px] font-mono font-bold transition cursor-pointer"
+          >
+            One Row of 4
+          </button>
+          <button
+            type="button"
+            data-layout="bracket"
+            class="layout-btn px-2 py-2 rounded-xl border text-[11px] font-mono font-bold transition cursor-pointer"
+          >
+            Bracket Frame
+          </button>
+        </div>
+
+        <!-- Profile Avatar Controls -->
+        <div class="pt-2 border-t border-terminal-700/70 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img
+              id="avatarThumbPreview"
+              alt="[MGC] DECODED avatar"
+              class="w-9 h-9 rounded-lg border border-[#a7c957]/40 object-cover shrink-0 bg-[#292831]"
+            />
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-slate-200 truncate">Profile Avatar</p>
+              <p class="text-[11px] text-slate-400 truncate">Default [MGC] mark or custom</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <label
+              for="avatarFileInput"
+              class="px-2.5 py-1.5 rounded-lg bg-[#292831] hover:bg-terminal-700 border border-terminal-600/70 text-[11px] font-semibold text-slate-200 cursor-pointer"
+            >
+              Upload
+            </label>
+            <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+            <button
+              id="btnResetAvatar"
+              type="button"
+              class="px-2.5 py-1.5 rounded-lg bg-[#292831] hover:bg-terminal-700 border border-terminal-600/70 text-[11px] font-semibold text-[#a7c957] cursor-pointer"
+            >
+              Default
+            </button>
+          </div>
+        </div>
+
+        <!-- Background & IndexedDB Gallery -->
+        <div class="pt-2 border-t border-terminal-700/70 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-200">Background &amp; Gallery</span>
+            <span id="galleryCountBadge" class="font-mono text-[11px] font-bold text-[#a7c957]">0 saved</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <label
+              for="bgFileInput"
+              class="px-3 py-2 rounded-xl bg-[#292831] hover:bg-terminal-700 border border-terminal-600/70 text-xs font-semibold text-slate-100 text-center cursor-pointer transition"
+            >
+              Set Background
+            </label>
+            <input id="bgFileInput" type="file" accept="image/*" class="hidden" />
+
+            <label
+              for="galleryUploadInput"
+              class="px-3 py-2 rounded-xl bg-[#a7c957]/15 hover:bg-[#a7c957]/25 border border-[#a7c957]/50 text-xs font-bold text-[#a7c957] text-center cursor-pointer transition"
+            >
+              Upload to Gallery
+            </label>
+            <input id="galleryUploadInput" type="file" accept="image/*" multiple class="hidden" />
+          </div>
+
+          <button
+            id="btnToggleGallery"
+            type="button"
+            class="w-full px-3 py-2 rounded-xl bg-[#292831] hover:bg-terminal-700 border border-terminal-600/70 text-xs font-semibold text-slate-200 flex items-center justify-between cursor-pointer transition"
+          >
+            <span>Select from Gallery</span>
+            <span id="galleryToggleLabel" class="font-mono text-[11px] text-[#a7c957]">OPEN</span>
+          </button>
+
+          <div id="galleryPanel" class="hidden rounded-xl bg-terminal-950/90 border border-terminal-700/80 p-2.5 space-y-2">
+            <div id="galleryGrid" class="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-0.5"></div>
+          </div>
+
+          <!-- Photo Zoom & Sideways Pan X Controls -->
+          <div class="space-y-2 pt-1">
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                <span>Photo Zoom</span>
+                <span id="bgZoomValue" class="font-mono text-[#a7c957]">108%</span>
+              </div>
+              <input
+                id="bgZoomSlider"
+                type="range"
+                min="100"
+                max="250"
+                step="1"
+                class="w-full cursor-pointer"
+              />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                <span>Sideways Movement (Pan X)</span>
+                <span id="bgPanXValue" class="font-mono text-[#a7c957]">0px</span>
+              </div>
+              <input
+                id="bgPanXSlider"
+                type="range"
+                min="-540"
+                max="540"
+                step="2"
+                class="w-full cursor-pointer"
+              />
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+              <button
+                id="btnNudgeLeft"
+                type="button"
+                class="px-2 py-1.5 rounded-lg bg-[#292831] hover:bg-terminal-700 border border-terminal-600/70 font-mono text-[11px] font-bold text-slate-200 cursor-pointer"
+              >
+                ← Left
+              </button>
+              <button
+                id="btnResetPhotoTransform"
+                type="button"
+                class="px-2 py-1.5 rounded-lg bg-[#292831] hover:bg-terminal-700 border border-terminal-600/70 font-mono text-[11px] font-bold text-[#a7c957] cursor-pointer"
+              >
+                Center
+              </button>
+              <button
+                id="btnNudgeRight"
+                type="button"
+                class="px-2 py-1.5 rounded-lg bg-[#292831] hover:bg-terminal-700 border border-terminal-600/70 font-mono text-[11px] font-bold text-slate-200 cursor-pointer"
+              >
+                Right →
+              </button>
+            </div>
+          </div>
+
+          <!-- Optional Green Tint Toggle & Backdrop Dim -->
+          <div class="flex items-center justify-between pt-1">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input
+                id="greenTintToggle"
+                type="checkbox"
+                class="w-4 h-4 rounded accent-[#a7c957] cursor-pointer"
+              />
+              <span class="text-xs font-semibold text-[#a7c957]">Green tint overlay</span>
+            </label>
+            <span class="text-[11px] font-mono text-slate-400">Off by default</span>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+              <span>Backdrop Dim</span>
+              <span id="overlayOpacityValue" class="font-mono text-slate-300">28%</span>
+            </div>
+            <input
+              id="overlayOpacitySlider"
+              type="range"
+              min="0"
+              max="85"
+              step="1"
+              class="w-full cursor-pointer"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Download PNG & Copy Image Actions -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button
+          id="btnDownloadPng"
+          type="button"
+          class="py-3 px-4 rounded-xl bg-[#a7c957] hover:bg-[#b9dc67] active:scale-[0.99] text-[#14121d] font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-[#a7c957]/15 transition cursor-pointer"
+        >
+          Download PNG
+        </button>
+        <button
+          id="btnCopyImage"
+          type="button"
+          class="py-3 px-4 rounded-xl bg-[#292831] hover:bg-terminal-700 active:scale-[0.99] text-slate-100 border border-[#a7c957]/45 font-bold text-xs uppercase tracking-wider transition cursor-pointer"
+        >
+          Copy Image
+        </button>
+      </div>
+    </section>
+
+    <!-- Right 1080x1350 Live Recap Preview -->
+    <section class="lg:col-span-7 xl:col-span-8 flex flex-col items-center">
+      <div
+        id="canvasDropZone"
+        class="w-full max-w-[560px] rounded-2xl bg-[#191624] border border-terminal-700/80 p-3 sm:p-4 shadow-2xl transition"
+      >
+        <div class="flex items-center justify-between gap-2 mb-3 px-1">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs font-extrabold text-[#a7c957] shrink-0">LIVE RECAP</span>
+            <span id="previewMetaTag" class="font-mono text-xs text-slate-300 truncate"></span>
+          </div>
+          <button
+            id="btnExpandPreview"
+            type="button"
+            class="px-2.5 py-1 rounded-lg bg-[#292831] hover:bg-terminal-700 border border-[#5c6b35]/70 font-mono text-[11px] font-bold text-[#a7c957] shrink-0 cursor-pointer"
+          >
+            Open Preview
+          </button>
+        </div>
+
+        <div class="relative w-full aspect-[4/5] rounded-2xl overflow-hidden bg-[#1e1a29] border border-[#5c6b35]/65">
+          <canvas
+            id="recapCanvas"
+            class="w-full h-full block cursor-grab active:cursor-grabbing touch-none"
+          ></canvas>
+        </div>
+        <p class="mt-2.5 px-1 font-mono text-[11px] text-slate-400 text-center">
+          Drag canvas to pan · Drop image to set backdrop
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const CANVAS_W = 1080;
+      const CANVAS_H = 1350;
+      const LIME = "#a7c957";
+      const WIN_LIME = "#a6c954";
+      const LOSS_CORAL = "#e88488";
+      const AVATAR_BG = "#292831";
+
+      const STORAGE_KEY = "mgcdecoded_recap_generator_2027_v5";
+      const GALLERY_DB_NAME = "mgcdecoded_bg_gallery_2027_v1";
+      const GALLERY_STORE = "backgrounds";
+
+      const ASSETS = {
+        MGC: {
+          code: "MGC",
+          symbolBelow: "GOLD",
+          tickSize: 0.1,
+          tickValue: 1.0,
+          decimals: 2,
+          defaults: {
+            side: "LONG",
+            entry: 3700.2,
+            exit: 3714.8,
+            stop: 3692.9,
+            contracts: 1,
+            session: "NY AM",
+            hideStats: false,
+            hidePnl: false,
+            bgZoom: 1.08,
+            panX: 0,
+            panY: 0
+          }
+        },
+        MCL: {
+          code: "MCL",
+          symbolBelow: "CRUDE",
+          tickSize: 0.01,
+          tickValue: 1.0,
+          decimals: 2,
+          defaults: {
+            side: "SHORT",
+            entry: 80.35,
+            exit: 78.24,
+            stop: 81.1,
+            contracts: 1,
+            session: "London",
+            hideStats: false,
+            hidePnl: false,
+            bgZoom: 1.08,
+            panX: 0,
+            panY: 0
+          }
+        },
+        MES: {
+          code: "MES",
+          symbolBelow: "",
+          tickSize: 0.25,
+          tickValue: 1.25,
+          decimals: 2,
+          defaults: {
+            side: "LONG",
+            entry: 7020.25,
+            exit: 7044.25,
+            stop: 7008.25,
+            contracts: 1,
+            session: "NY AM",
+            hideStats: false,
+            hidePnl: false,
+            bgZoom: 1.08,
+            panX: 0,
+            panY: 0
+          }
+        },
+        MNQ: {
+          code: "MNQ",
+          symbolBelow: "",
+          tickSize: 0.25,
+          tickValue: 0.5,
+          decimals: 2,
+          defaults: {
+            side: "LONG",
+            entry: 24310.5,
+            exit: 24380.5,
+            stop: 24275.5,
+            contracts: 1,
+            session: "NY AM",
+            hideStats: false,
+            hidePnl: false,
+            bgZoom: 1.08,
+            panX: 0,
+            panY: 0
+          }
+        },
+        MYM: {
+          code: "MYM",
+          symbolBelow: "",
+          tickSize: 1.0,
+          tickValue: 0.5,
+          decimals: 0,
+          defaults: {
+            side: "LONG",
+            entry: 48620,
+            exit: 48780,
+            stop: 48540,
+            contracts: 1,
+            session: "NY AM",
+            hideStats: false,
+            hidePnl: false,
+            bgZoom: 1.08,
+            panX: 0,
+            panY: 0
+          }
+        },
+        "6B": {
+          code: "6B",
+          symbolBelow: "Pound",
+          tickSize: 0.0001,
+          tickValue: 6.25,
+          decimals: 4,
+          defaults: {
+            side: "LONG",
+            entry: 1.294,
+            exit: 1.3005,
+            stop: 1.2908,
+            contracts: 1,
+            session: "London",
+            hideStats: false,
+            hidePnl: false,
+            bgZoom: 1.08,
+            panX: 0,
+            panY: 0
+          }
+        },
+        "6E": {
+          code: "6E",
+          symbolBelow: "Euro",
+          tickSize: 0.00005,
+          tickValue: 6.25,
+          decimals: 5,
+          defaults: {
+            side: "SHORT",
+            entry: 1.1125,
+            exit: 1.1065,
+            stop: 1.1155,
+            contracts: 1,
+            session: "London",
+            hideStats: false,
+            hidePnl: false,
+            bgZoom: 1.08,
+            panX: 0,
+            panY: 0
+          }
+        }
+      };
+
+      const ASSET_KEYS = Object.keys(ASSETS);
+
+      function createDefaultAssetStore() {
+        const store = {};
+        ASSET_KEYS.forEach(function (key) {
+          store[key] = Object.assign({}, ASSETS[key].defaults);
+        });
+        return store;
+      }
+
+      const defaultAvatarDataUrl = buildDefaultAvatarDataUrl();
+      const defaultAtmosphericBackdropUrl = buildAtmosphericPlainBackdropDataUrl();
+
+      const state = {
+        asset: "MGC",
+        framework: "Quarterly Theory / 7H Profiles",
+        propFirm: "Traders Launch $100k / Pip Farm $50k",
+        layout: "row4",
+        hideStats: false,
+        hidePnl: false,
+        greenTint: false,
+        overlayOpacity: 0.28,
+        selectedDateStr: formatIsoDate(new Date()),
+        calendarViewDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+        side: ASSETS.MGC.defaults.side,
+        entry: ASSETS.MGC.defaults.entry,
+        exit: ASSETS.MGC.defaults.exit,
+        stop: ASSETS.MGC.defaults.stop,
+        contracts: 1,
+        session: ASSETS.MGC.defaults.session,
+        perAssetTrades: createDefaultAssetStore(),
+        avatarDataUrl: defaultAvatarDataUrl,
+        avatarImg: null,
+        bgDataUrl: null,
+        bgImg: null,
+        bgZoom: 1.08,
+        panX: 0,
+        panY: 0
+      };
+
+      const els = {
+        headerBrandAvatar: document.getElementById("headerBrandAvatar"),
+        btnOpenPreviewModal: document.getElementById("btnOpenPreviewModal"),
+        btnExpandPreview: document.getElementById("btnExpandPreview"),
+        previewModal: document.getElementById("previewModal"),
+        btnClosePreviewModal: document.getElementById("btnClosePreviewModal"),
+        previewModalMeta: document.getElementById("previewModalMeta"),
+        modalPreviewImage: document.getElementById("modalPreviewImage"),
+        btnModalDownloadPng: document.getElementById("btnModalDownloadPng"),
+        btnModalCopyImage: document.getElementById("btnModalCopyImage"),
+        statusBanner: document.getElementById("statusBanner"),
+        statusText: document.getElementById("statusText"),
+        btnDismissStatus: document.getElementById("btnDismissStatus"),
+        btnResetAsset: document.getElementById("btnResetAsset"),
+        assetSelect: document.getElementById("assetSelect"),
+        frameworkInput: document.getElementById("frameworkInput"),
+        propFirmInput: document.getElementById("propFirmInput"),
+        sessionSelect: document.getElementById("sessionSelect"),
+        sideSelect: document.getElementById("sideSelect"),
+        contractsSelect: document.getElementById("contractsSelect"),
+        entryInput: document.getElementById("entryInput"),
+        exitInput: document.getElementById("exitInput"),
+        stopInput: document.getElementById("stopInput"),
+        selectedDateBadge: document.getElementById("selectedDateBadge"),
+        btnPrevMonth: document.getElementById("btnPrevMonth"),
+        btnNextMonth: document.getElementById("btnNextMonth"),
+        calendarMonthLabel: document.getElementById("calendarMonthLabel"),
+        calendarDaysGrid: document.getElementById("calendarDaysGrid"),
+        hidePnlToggle: document.getElementById("hidePnlToggle"),
+        hideStatsToggle: document.getElementById("hideStatsToggle"),
+        layoutButtons: Array.from(document.querySelectorAll(".layout-btn")),
+        avatarThumbPreview: document.getElementById("avatarThumbPreview"),
+        avatarFileInput: document.getElementById("avatarFileInput"),
+        btnResetAvatar: document.getElementById("btnResetAvatar"),
+        bgFileInput: document.getElementById("bgFileInput"),
+        galleryUploadInput: document.getElementById("galleryUploadInput"),
+        btnToggleGallery: document.getElementById("btnToggleGallery"),
+        galleryToggleLabel: document.getElementById("galleryToggleLabel"),
+        galleryPanel: document.getElementById("galleryPanel"),
+        galleryGrid: document.getElementById("galleryGrid"),
+        galleryCountBadge: document.getElementById("galleryCountBadge"),
+        bgZoomSlider: document.getElementById("bgZoomSlider"),
+        bgZoomValue: document.getElementById("bgZoomValue"),
+        bgPanXSlider: document.getElementById("bgPanXSlider"),
+        bgPanXValue: document.getElementById("bgPanXValue"),
+        btnNudgeLeft: document.getElementById("btnNudgeLeft"),
+        btnNudgeRight: document.getElementById("btnNudgeRight"),
+        btnResetPhotoTransform: document.getElementById("btnResetPhotoTransform"),
+        greenTintToggle: document.getElementById("greenTintToggle"),
+        overlayOpacitySlider: document.getElementById("overlayOpacitySlider"),
+        overlayOpacityValue: document.getElementById("overlayOpacityValue"),
+        btnDownloadPng: document.getElementById("btnDownloadPng"),
+        btnCopyImage: document.getElementById("btnCopyImage"),
+        canvasDropZone: document.getElementById("canvasDropZone"),
+        previewMetaTag: document.getElementById("previewMetaTag"),
+        canvas: document.getElementById("recapCanvas")
+      };
+
+      const ctx = els.canvas.getContext("2d");
+
+      let galleryItems = [];
+      let galleryOpen = false;
+      let dbPromise = null;
+      let isDraggingBg = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let dragOrigPanX = 0;
+      let dragOrigPanY = 0;
+
+      function buildDefaultAvatarDataUrl() {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+          <rect width="512" height="512" fill="#292831"/>
+          <path d="M128 134 H96 V318 H128" fill="none" stroke="#a7c957" stroke-width="18" stroke-linecap="square"/>
+          <path d="M384 134 H416 V318 H384" fill="none" stroke="#a7c957" stroke-width="18" stroke-linecap="square"/>
+          <text x="256" y="262" text-anchor="middle" fill="#e6f7ea" font-family="JetBrains Mono, Inter, monospace" font-size="98" font-weight="800" letter-spacing="2">MGC</text>
+          <text x="256" y="382" text-anchor="middle" fill="#dcfce7" font-family="JetBrains Mono, Inter, monospace" font-size="30" font-weight="700" letter-spacing="11">DECODED</text>
+        </svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+
+      function buildAtmosphericPlainBackdropDataUrl() {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+          <defs>
+            <linearGradient id="skyPlain" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8c8d67"/>
+              <stop offset="48%" stop-color="#7c7d59"/>
+              <stop offset="100%" stop-color="#5a5c3f"/>
+            </linearGradient>
+            <linearGradient id="grassPlain" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6b6d49"/>
+              <stop offset="55%" stop-color="#535638"/>
+              <stop offset="100%" stop-color="#3c3f28"/>
+            </linearGradient>
+          </defs>
+          <rect width="1080" height="1350" fill="url(#skyPlain)"/>
+          <ellipse cx="540" cy="830" rx="680" ry="140" fill="#747551" opacity="0.55"/>
+          <rect x="0" y="810" width="1080" height="540" fill="url(#grassPlain)"/>
+          <g fill="#2b2722" opacity="0.72">
+            <path d="M270 865 C330 810, 425 765, 540 755 C625 748, 690 715, 738 675 L765 692 C740 725, 725 752, 718 776 L760 880 L738 886 L695 805 L645 878 L624 870 L664 795 L535 812 L452 908 L428 898 L492 818 L368 855 L295 928 L276 916 Z"/>
+            <path d="M726 678 C758 665, 782 678, 792 702 C776 708, 756 704, 742 695 Z"/>
+            <path d="M695 698 C662 692, 635 708, 616 734 C644 732, 672 722, 696 710 Z"/>
+            <path d="M285 858 C232 868, 195 896, 174 934 C214 916, 252 894, 288 874 Z"/>
+          </g>
+        </svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+
+      function showStatus(message, isError) {
+        if (!els.statusBanner || !els.statusText) return;
+        els.statusText.textContent = message;
+        els.statusBanner.classList.remove("hidden");
+        els.statusBanner.classList.toggle("border-rose-500/60", Boolean(isError));
+        els.statusBanner.classList.toggle("text-rose-200", Boolean(isError));
+      }
+
+      function formatIsoDate(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+        const d = String(dateObj.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseIsoDate(isoStr) {
+        const parts = String(isoStr || "").split("-");
+        if (parts.length === 3) {
+          const y = Number(parts[0]);
+          const m = Number(parts[1]) - 1;
+          const d = Number(parts[2]);
+          const dt = new Date(y, m, d);
+          if (!Number.isNaN(dt.getTime())) return dt;
+        }
+        return new Date();
+      }
+
+      function formatDisplayDateWithDay(isoStr) {
+        const dt = parseIsoDate(isoStr);
+        return dt.toLocaleDateString("en-US", {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          year: "numeric"
+        });
+      }
+
+      function priceDiffToTicks(priceDiff, tickSize) {
+        if (!Number.isFinite(priceDiff) || !Number.isFinite(tickSize) || tickSize <= 0) {
+          return 0;
+        }
+        const rawTicks = priceDiff / tickSize;
+        const nearest = Math.round(rawTicks);
+        if (Math.abs(rawTicks - nearest) < 1e-6) {
+          return nearest;
+        }
+        return Number(rawTicks.toFixed(2));
+      }
+
+      function roundMoney(val) {
+        return Math.round((Number(val) + Number.EPSILON) * 100) / 100;
+      }
+
+      function formatPrice(val, decimals) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return "0.00";
+        return n.toFixed(decimals);
+      }
+
+      function formatUsd(val) {
+        const n = roundMoney(val);
+        const sign = n < 0 ? "-" : "+";
+        return `${sign}$${Math.abs(n).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        })}`;
+      }
+
+      function formatSlashDate(isoStr) {
+        const dt = parseIsoDate(isoStr);
+        const mm = String(dt.getMonth() + 1).padStart(2, "0");
+        const dd = String(dt.getDate()).padStart(2, "0");
+        const yyyy = dt.getFullYear();
+        return `${mm}/${dd}/${yyyy}`;
+      }
+
+      function computeMetrics() {
+        const assetSpec = ASSETS[state.asset] || ASSETS.MGC;
+        const contracts = Math.min(5, Math.max(1, Math.round(Number(state.contracts) || 1)));
+        const isLong = state.side === "LONG";
+        const dirSign = isLong ? 1 : -1;
+
+        const entry = Number(state.entry) || 0;
+        const exit = Number(state.exit) || 0;
+        const stop = Number(state.stop) || 0;
+
+        const moveDiff = (exit - entry) * dirSign;
+        const riskDiff = Math.abs(entry - stop);
+
+        const ticks = priceDiffToTicks(moveDiff, assetSpec.tickSize);
+        const riskTicks = Math.max(1, priceDiffToTicks(riskDiff, assetSpec.tickSize));
+
+        const rMultiple = riskTicks > 0 ? ticks / riskTicks : 0;
+        const rRounded = Math.round(rMultiple * 100) / 100;
+        const rSign = rRounded < 0 ? "-" : "+";
+        const isWhole = Math.abs(rRounded - Math.round(rRounded)) < 1e-6;
+        const rText = isWhole
+          ? `${rSign}${Math.abs(Math.round(rRounded))}R`
+          : `${rSign}${Math.abs(rRounded).toFixed(1)}R`;
+
+        const pnl = roundMoney(ticks * assetSpec.tickValue * contracts);
+        const ticksRounded = Math.round(ticks * 100) / 100;
+        const tickSign = ticksRounded < 0 ? "-" : "+";
+        const ticksFullText = `${tickSign}${Math.abs(ticksRounded)}`;
+
+        return {
+          assetSpec,
+          contracts,
+          entry,
+          exit,
+          stop,
+          ticks: ticksRounded,
+          ticksFullText,
+          rMultiple: rRounded,
+          rText,
+          pnl,
+          isWin: pnl >= 0 && rRounded >= 0
+        };
+      }
+
+      function saveCurrentAssetSnapshot() {
+        state.perAssetTrades[state.asset] = {
+          side: state.side,
+          entry: Number(state.entry) || 0,
+          exit: Number(state.exit) || 0,
+          stop: Number(state.stop) || 0,
+          contracts: Math.min(5, Math.max(1, Math.round(Number(state.contracts) || 1))),
+          session: state.session,
+          hideStats: Boolean(state.hideStats),
+          hidePnl: Boolean(state.hidePnl),
+          bgZoom: Number(state.bgZoom) || 1.08,
+          panX: Number(state.panX) || 0,
+          panY: Number(state.panY) || 0
+        };
+      }
+
+      function loadAssetSnapshot(assetCode) {
+        const spec = ASSETS[assetCode] || ASSETS.MGC;
+        const saved = state.perAssetTrades[assetCode] || spec.defaults;
+        state.side = saved.side === "SHORT" ? "SHORT" : "LONG";
+        state.entry = Number.isFinite(Number(saved.entry)) ? Number(saved.entry) : spec.defaults.entry;
+        state.exit = Number.isFinite(Number(saved.exit)) ? Number(saved.exit) : spec.defaults.exit;
+        state.stop = Number.isFinite(Number(saved.stop)) ? Number(saved.stop) : spec.defaults.stop;
+        const rawContracts = Number.isFinite(Number(saved.contracts)) ? Number(saved.contracts) : spec.defaults.contracts;
+        state.contracts = Math.min(5, Math.max(1, Math.round(rawContracts || 1)));
+        state.session = saved.session || spec.defaults.session;
+        state.hideStats = typeof saved.hideStats === "boolean" ? saved.hideStats : Boolean(spec.defaults.hideStats);
+        state.hidePnl = typeof saved.hidePnl === "boolean" ? saved.hidePnl : Boolean(spec.defaults.hidePnl);
+        state.bgZoom = Number.isFinite(Number(saved.bgZoom))
+          ? Math.min(2.5, Math.max(1.0, Number(saved.bgZoom)))
+          : spec.defaults.bgZoom;
+        state.panX = Number.isFinite(Number(saved.panX))
+          ? Math.min(540, Math.max(-540, Number(saved.panX)))
+          : spec.defaults.panX;
+        state.panY = Number.isFinite(Number(saved.panY))
+          ? Math.min(540, Math.max(-540, Number(saved.panY)))
+          : spec.defaults.panY;
+      }
+
+      function persistToLocalStorage() {
+        try {
+          saveCurrentAssetSnapshot();
+          const payload = {
+            asset: state.asset,
+            framework: state.framework,
+            propFirm: state.propFirm,
+            layout: state.layout,
+            hideStats: state.hideStats,
+            hidePnl: state.hidePnl,
+            overlayOpacity: state.overlayOpacity,
+            perAssetTrades: state.perAssetTrades,
+            avatarDataUrl: state.avatarDataUrl === defaultAvatarDataUrl ? null : state.avatarDataUrl,
+            bgZoom: state.bgZoom,
+            panX: state.panX,
+            panY: state.panY
+          };
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function loadFromLocalStorage() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              if (typeof parsed.framework === "string") state.framework = parsed.framework;
+              if (typeof parsed.propFirm === "string") state.propFirm = parsed.propFirm;
+              if (["2x2", "row4", "bracket"].includes(parsed.layout)) state.layout = parsed.layout;
+              if (typeof parsed.hideStats === "boolean") state.hideStats = parsed.hideStats;
+              if (typeof parsed.hidePnl === "boolean") state.hidePnl = parsed.hidePnl;
+              if (Number.isFinite(Number(parsed.overlayOpacity))) {
+                state.overlayOpacity = Math.min(0.88, Math.max(0.2, Number(parsed.overlayOpacity)));
+              }
+              if (parsed.perAssetTrades && typeof parsed.perAssetTrades === "object") {
+                ASSET_KEYS.forEach(function (key) {
+                  const entryObj = parsed.perAssetTrades[key];
+                  if (entryObj && typeof entryObj === "object") {
+                    state.perAssetTrades[key] = Object.assign({}, ASSETS[key].defaults, entryObj);
+                    state.perAssetTrades[key].contracts = Math.min(
+                      5,
+                      Math.max(1, Math.round(Number(state.perAssetTrades[key].contracts) || 1))
+                    );
+                  }
+                });
+              }
+              if (ASSET_KEYS.includes(parsed.asset)) {
+                state.asset = parsed.asset;
+              }
+              if (typeof parsed.avatarDataUrl === "string" && parsed.avatarDataUrl.length > 0) {
+                state.avatarDataUrl = parsed.avatarDataUrl;
+              }
+              if (Number.isFinite(Number(parsed.bgZoom))) {
+                state.bgZoom = Math.min(2.5, Math.max(1.0, Number(parsed.bgZoom)));
+              }
+              if (Number.isFinite(Number(parsed.panX))) {
+                state.panX = Math.min(540, Math.max(-540, Number(parsed.panX)));
+              }
+              if (Number.isFinite(Number(parsed.panY))) {
+                state.panY = Math.min(540, Math.max(-540, Number(parsed.panY)));
+              }
+            }
+          }
+        } catch (err) {
+          // Fallback to defaults on malformed JSON
+        }
+        loadAssetSnapshot(state.asset);
+      }
+
+      function openGalleryDb() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise(function (resolve, reject) {
+          if (!window.indexedDB) {
+            reject(new Error("IndexedDB unsupported"));
+            return;
+          }
+          const req = window.indexedDB.open(GALLERY_DB_NAME, 1);
+          req.onupgradeneeded = function (e) {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(GALLERY_STORE)) {
+              db.createObjectStore(GALLERY_STORE, { keyPath: "id" });
+            }
+          };
+          req.onsuccess = function (e) {
+            resolve(e.target.result);
+          };
+          req.onerror = function () {
+            reject(req.error || new Error("IndexedDB open failed"));
+          };
+        });
+        return dbPromise;
+      }
+
+      async function loadGallery() {
+        try {
+          const db = await openGalleryDb();
+          const list = await new Promise(function (resolve, reject) {
+            const tx = db.transaction(GALLERY_STORE, "readonly");
+            const store = tx.objectStore(GALLERY_STORE);
+            const req = store.getAll();
+            req.onsuccess = function () {
+              resolve(Array.isArray(req.result) ? req.result : []);
+            };
+            req.onerror = function () {
+              reject(req.error);
+            };
+          });
+          list.sort(function (a, b) {
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+          galleryItems = list;
+          renderGallery();
+        } catch (err) {
+          galleryItems = [];
+          renderGallery();
+        }
+      }
+
+      async function addGalleryImages(fileList) {
+        const files = Array.from(fileList || []).filter(function (f) {
+          return f && f.type && f.type.startsWith("image/");
+        });
+        if (!files.length) {
+          showStatus("Please select image files for the gallery.", true);
+          return;
+        }
+
+        const db = await openGalleryDb();
+        let count = 0;
+
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const dataUrl = await readFileAsDataUrl(file);
+          if (!dataUrl) continue;
+
+          const item = {
+            id: `bg_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+            name: file.name || `Backdrop ${i + 1}`,
+            dataUrl: dataUrl,
+            createdAt: Date.now() + i
+          };
+
+          await new Promise(function (resolve, reject) {
+            const tx = db.transaction(GALLERY_STORE, "readwrite");
+            const store = tx.objectStore(GALLERY_STORE);
+            const req = store.put(item);
+            req.onsuccess = function () {
+              resolve();
+            };
+            req.onerror = function () {
+              reject(req.error);
+            };
+          });
+
+          galleryItems.unshift(item);
+          count++;
+        }
+
+        if (count > 0) {
+          galleryOpen = true;
+          els.galleryPanel.classList.remove("hidden");
+          els.galleryToggleLabel.textContent = "CLOSE";
+          renderGallery();
+          showStatus(`Uploaded ${count} ${count === 1 ? "image" : "images"} to Gallery.`);
+        }
+      }
+
+      async function deleteGalleryImage(id) {
+        const db = await openGalleryDb();
+        await new Promise(function (resolve, reject) {
+          const tx = db.transaction(GALLERY_STORE, "readwrite");
+          const store = tx.objectStore(GALLERY_STORE);
+          const req = store.delete(id);
+          req.onsuccess = function () {
+            resolve();
+          };
+          req.onerror = function () {
+            reject(req.error);
+          };
+        });
+        galleryItems = galleryItems.filter(function (item) {
+          return item.id !== id;
+        });
+        renderGallery();
+        showStatus("Deleted image from Gallery.");
+      }
+
+      function escapeAttr(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function renderGallery() {
+        const total = galleryItems.length;
+        els.galleryCountBadge.textContent = total === 1 ? "1 saved" : `${total} saved`;
+
+        if (!total) {
+          els.galleryGrid.innerHTML = `<div class="col-span-2 py-4 text-center text-[11px] text-slate-400">Gallery empty. Click <span class="text-[#a7c957] font-semibold">Upload to Gallery</span> for bulk upload.</div>`;
+          return;
+        }
+
+        els.galleryGrid.innerHTML = galleryItems
+          .map(function (item) {
+            const safeName = escapeAttr(item.name);
+            const safeId = escapeAttr(item.id);
+            return `
+              <div class="rounded-lg bg-terminal-900 border border-terminal-700/80 hover:border-[#a7c957]/60 overflow-hidden transition">
+                <button
+                  type="button"
+                  data-use-id="${safeId}"
+                  class="relative w-full aspect-[4/5] bg-[#292831] block overflow-hidden cursor-pointer"
+                  title="Use ${safeName}"
+                >
+                  <img src="${item.dataUrl}" alt="${safeName}" class="w-full h-full object-cover" />
+                  <span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-[#14121d]/85 border border-[#a7c957]/40 font-mono text-[10px] font-bold text-[#a7c957]">
+                    Use
+                  </span>
+                </button>
+                <div class="px-2 py-1 flex items-center justify-between gap-1 bg-terminal-900">
+                  <span class="font-mono text-[10px] text-slate-300 truncate">${safeName}</span>
+                  <button
+                    type="button"
+                    data-del-id="${safeId}"
+                    class="text-[10px] font-semibold text-slate-400 hover:text-rose-400 px-1 cursor-pointer shrink-0"
+                    title="Delete ${safeName}"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        els.galleryGrid.querySelectorAll("button[data-use-id]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const id = btn.getAttribute("data-use-id");
+            const found = galleryItems.find(function (x) {
+              return x.id === id;
+            });
+            if (!found) return;
+            applyBackgroundDataUrl(found.dataUrl, `Applied "${found.name}" as backdrop.`);
+          });
+        });
+
+        els.galleryGrid.querySelectorAll("button[data-del-id]").forEach(function (btn) {
+          btn.addEventListener("click", async function (e) {
+            e.stopPropagation();
+            const id = btn.getAttribute("data-del-id");
+            if (!id) return;
+            try {
+              await deleteGalleryImage(id);
+            } catch (err) {
+              showStatus("Could not delete image.", true);
+            }
+          });
+        });
+      }
+
+      function applyBackgroundDataUrl(dataUrl, statusMsg) {
+        loadImage(dataUrl, function (img) {
+          state.bgDataUrl = dataUrl;
+          state.bgImg = img;
+          state.panX = 0;
+          state.panY = 0;
+          syncAll();
+          if (statusMsg) showStatus(statusMsg);
+        });
+      }
+
+      function readFileAsDataUrl(file) {
+        return new Promise(function (resolve) {
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            resolve(e.target && typeof e.target.result === "string" ? e.target.result : null);
+          };
+          reader.onerror = function () {
+            resolve(null);
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function loadImage(src, onReady) {
+        const img = new Image();
+        img.onload = function () {
+          onReady(img);
+        };
+        img.src = src;
+      }
+
+      function renderCalendar() {
+        const viewDate = state.calendarViewDate;
+        const year = viewDate.getFullYear();
+        const month = viewDate.getMonth();
+        const firstDayOfMonth = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        els.calendarMonthLabel.textContent = viewDate.toLocaleDateString("en-US", {
+          month: "long",
+          year: "numeric"
+        });
+        els.selectedDateBadge.textContent = formatDisplayDateWithDay(state.selectedDateStr);
+
+        const cells = [];
+        for (let i = 0; i < firstDayOfMonth; i++) {
+          cells.push(`<div class="h-8"></div>`);
+        }
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          const isSelected = iso === state.selectedDateStr;
+          const activeCls = isSelected
+            ? "bg-[#a7c957] text-[#14121d] font-extrabold"
+            : "bg-[#292831]/85 hover:bg-terminal-700 text-slate-200 font-semibold";
+          cells.push(
+            `<button type="button" data-iso="${iso}" class="cal-day-btn h-8 rounded-lg font-mono text-xs transition cursor-pointer ${activeCls}">${day}</button>`
+          );
+        }
+
+        els.calendarDaysGrid.innerHTML = cells.join("");
+        els.calendarDaysGrid.querySelectorAll(".cal-day-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const iso = btn.getAttribute("data-iso");
+            if (!iso) return;
+            state.selectedDateStr = iso;
+            syncAll();
+          });
+        });
+      }
+
+      function syncInputsFromState() {
+        els.assetSelect.value = state.asset;
+        els.frameworkInput.value = state.framework;
+        els.propFirmInput.value = state.propFirm;
+        els.sessionSelect.value = state.session;
+        els.sideSelect.value = state.side;
+        els.contractsSelect.value = String(Math.min(5, Math.max(1, Math.round(Number(state.contracts) || 1))));
+        els.entryInput.value = String(state.entry);
+        els.exitInput.value = String(state.exit);
+        els.stopInput.value = String(state.stop);
+        els.hidePnlToggle.checked = Boolean(state.hidePnl);
+        els.hideStatsToggle.checked = Boolean(state.hideStats);
+        els.greenTintToggle.checked = Boolean(state.greenTint);
+
+        const zoomPct = Math.round((state.bgZoom || 1.08) * 100);
+        els.bgZoomSlider.value = String(zoomPct);
+        els.bgZoomValue.textContent = `${zoomPct}%`;
+
+        const panXRounded = Math.round(state.panX || 0);
+        els.bgPanXSlider.value = String(panXRounded);
+        els.bgPanXValue.textContent = `${panXRounded > 0 ? "+" : ""}${panXRounded}px`;
+
+        els.overlayOpacitySlider.value = String(Math.round(state.overlayOpacity * 100));
+        els.overlayOpacityValue.textContent = `${Math.round(state.overlayOpacity * 100)}%`;
+
+        const activeAvatarSrc = state.avatarDataUrl || defaultAvatarDataUrl;
+        els.avatarThumbPreview.src = activeAvatarSrc;
+        els.headerBrandAvatar.src = activeAvatarSrc;
+
+        els.layoutButtons.forEach(function (btn) {
+          const isActive = btn.getAttribute("data-layout") === state.layout;
+          btn.className =
+            "layout-btn px-2 py-2 rounded-xl border text-[11px] font-mono font-bold transition cursor-pointer " +
+            (isActive
+              ? "bg-[#a7c957] text-[#14121d] border-[#a7c957]"
+              : "bg-[#292831] text-slate-200 border-terminal-600/70 hover:bg-terminal-700");
+        });
+      }
+
+      function roundRectPath(c, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + radius, y);
+        c.arcTo(x + w, y, x + w, y + h, radius);
+        c.arcTo(x + w, y + h, x, y + h, radius);
+        c.arcTo(x, y + h, x, y, radius);
+        c.arcTo(x, y, x + w, y, radius);
+        c.closePath();
+      }
+
+      function drawCleanAssetSymbol(c, assetCode, cx, cy, size, strokeColor) {
+        c.save();
+        c.translate(cx, cy);
+        c.strokeStyle = strokeColor;
+        c.fillStyle = strokeColor;
+        c.lineWidth = Math.max(4, size * 0.08);
+        c.lineCap = "round";
+        c.lineJoin = "round";
+
+        const s = size * 0.45;
+
+        if (assetCode === "MGC") {
+          const topW = s * 0.88;
+          const topH = s * 0.44;
+          const botW = s * 0.84;
+          const botH = s * 0.44;
+          const topY = -topH - s * 0.06;
+          const botY = s * 0.06;
+
+          c.strokeRect(-topW / 2, topY, topW, topH);
+          c.strokeRect(-botW - s * 0.08, botY, botW, botH);
+          c.strokeRect(s * 0.08, botY, botW, botH);
+        } else if (assetCode === "MCL") {
+          c.beginPath();
+          c.moveTo(0, -s * 0.96);
+          c.bezierCurveTo(s * 0.72, -s * 0.14, s * 0.78, s * 0.82, 0, s * 0.94);
+          c.bezierCurveTo(-s * 0.78, s * 0.82, -s * 0.72, -s * 0.14, 0, -s * 0.96);
+          c.closePath();
+          c.stroke();
+        } else if (assetCode === "MES") {
+          c.font = `800 ${Math.round(size * 0.34)}px "JetBrains Mono", monospace`;
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText("SP500", 0, 2);
+        } else if (assetCode === "MNQ") {
+          c.font = `800 ${Math.round(size * 0.32)}px "JetBrains Mono", monospace`;
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText("Nasdaq", 0, 2);
+        } else if (assetCode === "MYM") {
+          c.font = `800 ${Math.round(size * 0.38)}px "JetBrains Mono", monospace`;
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText("DOW", 0, 2);
+        } else if (assetCode === "6B") {
+          c.font = `800 ${Math.round(size * 0.68)}px "Inter", sans-serif`;
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText("£", 0, 2);
+        } else if (assetCode === "6E") {
+          c.font = `800 ${Math.round(size * 0.68)}px "Inter", sans-serif`;
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText("€", 0, 2);
+        }
+
+        c.restore();
+      }
+
+      function drawCornerBrackets(c, pad, len, color) {
+        c.save();
+        c.strokeStyle = color;
+        c.lineWidth = 10;
+        c.lineCap = "square";
+
+        c.beginPath();
+        c.moveTo(pad, pad + len);
+        c.lineTo(pad, pad);
+        c.lineTo(pad + len, pad);
+        c.stroke();
+
+        c.beginPath();
+        c.moveTo(CANVAS_W - pad - len, pad);
+        c.lineTo(CANVAS_W - pad, pad);
+        c.lineTo(CANVAS_W - pad, pad + len);
+        c.stroke();
+
+        c.beginPath();
+        c.moveTo(pad, CANVAS_H - pad - len);
+        c.lineTo(pad, CANVAS_H - pad);
+        c.lineTo(pad + len, CANVAS_H - pad);
+        c.stroke();
+
+        c.beginPath();
+        c.moveTo(CANVAS_W - pad - len, CANVAS_H - pad);
+        c.lineTo(CANVAS_W - pad, CANVAS_H - pad);
+        c.lineTo(CANVAS_W - pad, CANVAS_H - pad - len);
+        c.stroke();
+        c.restore();
+      }
+
+      function drawPill(c, x, y, w, h, bgColor, text, textColor, fontSize) {
+        c.save();
+        roundRectPath(c, x, y, w, h, h / 2);
+        c.fillStyle = bgColor;
+        c.fill();
+        c.strokeStyle = "rgba(255, 255, 255, 0.14)";
+        c.lineWidth = 2;
+        c.stroke();
+
+        c.fillStyle = textColor;
+        c.font = `800 ${fontSize}px "JetBrains Mono", monospace`;
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillText(text, x + w / 2, y + h / 2 + 1);
+        c.restore();
+      }
+
+      function renderCanvas() {
+        if (els.canvas.width !== CANVAS_W || els.canvas.height !== CANVAS_H) {
+          els.canvas.width = CANVAS_W;
+          els.canvas.height = CANVAS_H;
+        }
+
+        const metrics = computeMetrics();
+        const spec = metrics.assetSpec;
+        const accentColor = metrics.isWin ? WIN_LIME : LOSS_CORAL;
+        const pillTextColor = metrics.isWin ? "#14121d" : "#1c1216";
+
+        ctx.fillStyle = "#171821";
+        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+        if (state.bgImg) {
+          const imgW = state.bgImg.naturalWidth || state.bgImg.width;
+          const imgH = state.bgImg.naturalHeight || state.bgImg.height;
+          if (imgW > 0 && imgH > 0) {
+            const zoomFactor = Math.min(2.5, Math.max(1.0, Number(state.bgZoom) || 1.08));
+            const scale = Math.max(CANVAS_W / imgW, CANVAS_H / imgH) * zoomFactor;
+            const drawW = imgW * scale;
+            const drawH = imgH * scale;
+            const dx = (CANVAS_W - drawW) / 2 + state.panX;
+            const dy = (CANVAS_H - drawH) / 2 + state.panY;
+            ctx.drawImage(state.bgImg, dx, dy, drawW, drawH);
+          }
+        }
+
+        if (state.greenTint) {
+          ctx.fillStyle = "rgba(167, 201, 87, 0.16)";
+          ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+        }
+
+        ctx.fillStyle = `rgba(18, 17, 26, ${state.overlayOpacity.toFixed(2)})`;
+        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+        drawCornerBrackets(ctx, 42, 92, LIME);
+
+        const padX = 82;
+        const topY = 82;
+        const avatarSize = 104;
+        const headerCenterY = topY + avatarSize / 2;
+
+        ctx.save();
+        roundRectPath(ctx, padX, topY, avatarSize, avatarSize, 24);
+        ctx.clip();
+        if (state.avatarImg) {
+          ctx.drawImage(state.avatarImg, padX, topY, avatarSize, avatarSize);
+        } else {
+          ctx.fillStyle = AVATAR_BG;
+          ctx.fillRect(padX, topY, avatarSize, avatarSize);
+        }
+        ctx.restore();
+
+        const headerTextX = padX + avatarSize + 28;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+
+        ctx.font = '800 38px "JetBrains Mono", monospace';
+        ctx.fillStyle = LIME;
+        ctx.fillText("[MGC] DECODED", headerTextX, headerCenterY - 34);
+
+        ctx.font = '600 24px "JetBrains Mono", monospace';
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(state.propFirm || "Traders Launch $100k / Pip Farm $50k", headerTextX, headerCenterY + 5);
+
+        ctx.font = '600 23px "JetBrains Mono", monospace';
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(state.framework || "Quarterly Theory / 7H Profiles", headerTextX, headerCenterY + 37);
+
+        const badgeSize = 104;
+        const badgeX = CANVAS_W - padX - badgeSize;
+
+        roundRectPath(ctx, badgeX, topY, badgeSize, badgeSize, 24);
+        ctx.fillStyle = LIME;
+        ctx.fill();
+
+        drawCleanAssetSymbol(ctx, spec.code, badgeX + badgeSize / 2, topY + badgeSize / 2, badgeSize * 0.78, "#14121d");
+
+        if (spec.symbolBelow) {
+          ctx.font = '800 22px "JetBrains Mono", monospace';
+          ctx.fillStyle = "#f8fafc";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillText(spec.symbolBelow, badgeX + badgeSize / 2, topY + badgeSize + 10);
+        }
+
+        const heroY = state.hideStats ? 1130 : 945;
+        const pillText = `${spec.code}1! · ${state.side}`;
+        ctx.font = '800 30px "JetBrains Mono", monospace';
+        const pillW = Math.max(300, ctx.measureText(pillText).width + 76);
+        const pillH = 66;
+        const pillX = padX;
+        const pillY = heroY - 186;
+        drawPill(ctx, pillX, pillY, pillW, pillH, accentColor, pillText, pillTextColor, 30);
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.font = '900 184px "JetBrains Mono", monospace';
+        ctx.fillStyle = accentColor;
+        ctx.fillText(metrics.rText, padX - 4, heroY);
+
+        if (state.hideStats) {
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          ctx.font = '800 34px "JetBrains Mono", monospace';
+          ctx.fillStyle = accentColor;
+          ctx.fillText(`${metrics.ticksFullText} TICKS`, padX, heroY + 86);
+        }
+
+        const stackW = 240;
+        const stackX = CANVAS_W - padX - stackW;
+        const pillStackH = 56;
+        const pillStackGap = 14;
+        const totalStackH = pillStackH * 2 + pillStackGap;
+        const stackTopY = heroY - totalStackH / 2;
+        drawPill(ctx, stackX, stackTopY, stackW, pillStackH, "rgba(24, 27, 38, 0.80)", state.session.toUpperCase(), "#e2e8f0", 25);
+        drawPill(ctx, stackX, stackTopY + pillStackH + pillStackGap, stackW, pillStackH, "rgba(24, 27, 38, 0.80)", formatSlashDate(state.selectedDateStr), "#e2e8f0", 24);
+
+        if (!state.hideStats) {
+          const statCards = [
+            { label: "ENTRY", value: formatPrice(metrics.entry, spec.decimals), color: "#f8fafc" },
+            { label: "EXIT", value: formatPrice(metrics.exit, spec.decimals), color: "#f8fafc" },
+            { label: "TICKS", value: metrics.ticksFullText, color: accentColor }
+          ];
+          if (!state.hidePnl) {
+            statCards.push({ label: "PNL", value: formatUsd(metrics.pnl), color: accentColor });
+          }
+
+          const count = statCards.length;
+          const areaW = CANVAS_W - padX * 2;
+
+          if (state.layout === "2x2") {
+            const gapX = 24;
+            const gapY = 18;
+            const cardW = (areaW - gapX) / 2;
+            const cardH = 92;
+            const topGridY = 1094;
+            if (count === 3) {
+              drawFrostedStatCard(ctx, padX, topGridY, cardW, cardH, statCards[0].label, statCards[0].value, statCards[0].color, "split");
+              drawFrostedStatCard(ctx, padX + cardW + gapX, topGridY, cardW, cardH, statCards[1].label, statCards[1].value, statCards[1].color, "split");
+              drawFrostedStatCard(ctx, padX, topGridY + cardH + gapY, areaW, cardH, statCards[2].label, statCards[2].value, statCards[2].color, "split");
+            } else {
+              statCards.forEach(function (item, idx) {
+                const col = idx % 2;
+                const row = Math.floor(idx / 2);
+                drawFrostedStatCard(ctx, padX + col * (cardW + gapX), topGridY + row * (cardH + gapY), cardW, cardH, item.label, item.value, item.color, "split");
+              });
+            }
+          } else if (state.layout === "bracket") {
+            const cardH = 52;
+            const gap = 10;
+            const totalH = count * cardH + (count - 1) * gap;
+            const bottomAnchor = 1076 + (4 * cardH + 3 * gap);
+            const topStackY = bottomAnchor - totalH;
+            statCards.forEach(function (item, idx) {
+              drawFrostedStatCard(ctx, padX, topStackY + idx * (cardH + gap), areaW, cardH, item.label, item.value, item.color, "bracket");
+            });
+          } else {
+            const gap = 20;
+            const cardW = (areaW - gap * (count - 1)) / count;
+            const cardH = 148;
+            const rowY = 1118;
+            statCards.forEach(function (item, idx) {
+              drawFrostedStatCard(ctx, padX + idx * (cardW + gap), rowY, cardW, cardH, item.label, item.value, item.color, "stack");
+            });
+          }
+        }
+
+        const labelSuffix = spec.symbolBelow ? ` (${spec.symbolBelow})` : "";
+        const metaSummary = `${spec.code}${labelSuffix} · ${metrics.rText} · ${metrics.ticksFullText} TICKS`;
+        els.previewMetaTag.textContent = metaSummary;
+        if (!els.previewModal.classList.contains("hidden")) {
+          els.previewModalMeta.textContent = `${metaSummary} · ${formatSlashDate(state.selectedDateStr)}`;
+          els.modalPreviewImage.src = els.canvas.toDataURL("image/png");
+        }
+      }
+
+      function drawFrostedStatCard(c, x, y, w, h, label, value, valueColor, mode) {
+        c.save();
+        roundRectPath(c, x, y, w, h, mode === "bracket" ? 14 : 24);
+        c.fillStyle = "rgba(21, 22, 32, 0.78)";
+        c.fill();
+        c.strokeStyle = mode === "bracket" ? "rgba(167, 201, 87, 0.34)" : "rgba(148, 163, 184, 0.28)";
+        c.lineWidth = 2;
+        c.stroke();
+
+        if (mode === "bracket") {
+          c.fillStyle = LIME;
+          roundRectPath(c, x + 12, y + 12, 5, h - 24, 3);
+          c.fill();
+
+          c.textAlign = "left";
+          c.textBaseline = "middle";
+          c.font = '700 20px "JetBrains Mono", monospace';
+          c.fillStyle = "rgba(226, 232, 240, 0.82)";
+          c.fillText(label, x + 32, y + h / 2 + 1);
+
+          c.textAlign = "right";
+          c.font = '800 27px "JetBrains Mono", monospace';
+          c.fillStyle = valueColor;
+          c.fillText(value, x + w - 26, y + h / 2 + 1);
+        } else if (mode === "split") {
+          c.textAlign = "left";
+          c.textBaseline = "middle";
+          c.font = '700 20px "JetBrains Mono", monospace';
+          c.fillStyle = "rgba(226, 232, 240, 0.76)";
+          c.fillText(label, x + 26, y + h / 2 + 1);
+
+          const maxValW = w * 0.62;
+          let fontSize = 34;
+          c.font = `800 ${fontSize}px "JetBrains Mono", monospace`;
+          while (c.measureText(value).width > maxValW && fontSize > 20) {
+            fontSize -= 2;
+            c.font = `800 ${fontSize}px "JetBrains Mono", monospace`;
+          }
+          c.textAlign = "right";
+          c.fillStyle = valueColor;
+          c.fillText(value, x + w - 26, y + h / 2 + 1);
+        } else {
+          const padInner = 20;
+          const maxValW = w - padInner * 2;
+          c.textAlign = "left";
+          c.textBaseline = "top";
+          c.font = '600 20px "JetBrains Mono", monospace';
+          c.fillStyle = "rgba(226, 232, 240, 0.84)";
+          c.fillText(label, x + padInner, y + 22);
+
+          let fontSize = 38;
+          c.font = `800 ${fontSize}px "JetBrains Mono", monospace`;
+          while (c.measureText(value).width > maxValW && fontSize > 22) {
+            fontSize -= 2;
+            c.font = `800 ${fontSize}px "JetBrains Mono", monospace`;
+          }
+          c.textBaseline = "bottom";
+          c.fillStyle = valueColor;
+          c.fillText(value, x + padInner, y + h - 22);
+        }
+        c.restore();
+      }
+
+      function syncAll() {
+        syncInputsFromState();
+        renderCalendar();
+        renderCanvas();
+        persistToLocalStorage();
+      }
+
+      function buildExportFilename() {
+        const metrics = computeMetrics();
+        const cleanR = metrics.rText.replace(/[^a-zA-Z0-9.+-]/g, "");
+        return `mgcdecoded-${state.asset}-${state.selectedDateStr}-${cleanR}.png`;
+      }
+
+      function openPreviewModal() {
+        renderCanvas();
+        const metrics = computeMetrics();
+        const spec = metrics.assetSpec;
+        const labelSuffix = spec.symbolBelow ? ` (${spec.symbolBelow})` : "";
+        els.previewModalMeta.textContent = `${spec.code}${labelSuffix} · ${metrics.rText} · ${metrics.ticksFullText} TICKS · ${formatDisplayDateWithDay(state.selectedDateStr)}`;
+        els.modalPreviewImage.src = els.canvas.toDataURL("image/png");
+        els.previewModal.classList.remove("hidden");
+      }
+
+      function closePreviewModal() {
+        els.previewModal.classList.add("hidden");
+      }
+
+      function triggerDownloadPng() {
+        try {
+          renderCanvas();
+          const filename = buildExportFilename();
+          const link = document.createElement("a");
+          link.download = filename;
+          link.href = els.canvas.toDataURL("image/png");
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showStatus(`Downloaded ${filename}`);
+        } catch (err) {
+          showStatus("Failed to export PNG.", true);
+        }
+      }
+
+      async function triggerCopyImage() {
+        try {
+          renderCanvas();
+          if (!navigator.clipboard || typeof ClipboardItem === "undefined" || typeof els.canvas.toBlob !== "function") {
+            showStatus("Clipboard image copy not supported here—use Download PNG.", true);
+            return;
+          }
+          const blob = await new Promise(function (resolve) {
+            els.canvas.toBlob(function (b) {
+              resolve(b);
+            }, "image/png");
+          });
+          if (!blob) {
+            showStatus("Could not generate PNG blob.", true);
+            return;
+          }
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+          showStatus("Copied 1080×1350 recap image to clipboard.");
+        } catch (err) {
+          showStatus("Clipboard permission blocked—use Download PNG.", true);
+        }
+      }
+
+      function bindEvents() {
+        els.btnOpenPreviewModal.addEventListener("click", openPreviewModal);
+        els.btnExpandPreview.addEventListener("click", openPreviewModal);
+        els.btnClosePreviewModal.addEventListener("click", closePreviewModal);
+        els.previewModal.addEventListener("click", function (e) {
+          if (e.target === els.previewModal) {
+            closePreviewModal();
+          }
+        });
+        window.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !els.previewModal.classList.contains("hidden")) {
+            closePreviewModal();
+          }
+        });
+
+        els.btnDismissStatus.addEventListener("click", function () {
+          els.statusBanner.classList.add("hidden");
+        });
+
+        els.assetSelect.addEventListener("change", function () {
+          saveCurrentAssetSnapshot();
+          state.asset = els.assetSelect.value;
+          loadAssetSnapshot(state.asset);
+          syncAll();
+          const labelSuffix = ASSETS[state.asset].symbolBelow ? ` (${ASSETS[state.asset].symbolBelow})` : "";
+          showStatus(`Switched to ${state.asset}${labelSuffix} with saved setup.`);
+        });
+
+        els.btnResetAsset.addEventListener("click", function () {
+          const spec = ASSETS[state.asset] || ASSETS.MGC;
+          state.perAssetTrades[state.asset] = Object.assign({}, spec.defaults);
+          loadAssetSnapshot(state.asset);
+          syncAll();
+          const labelSuffix = spec.symbolBelow ? ` (${spec.symbolBelow})` : "";
+          showStatus(`Reset ${spec.code}${labelSuffix} to default setup.`);
+        });
+
+        els.frameworkInput.addEventListener("input", function () {
+          state.framework = els.frameworkInput.value;
+          renderCanvas();
+          persistToLocalStorage();
+        });
+
+        els.propFirmInput.addEventListener("input", function () {
+          state.propFirm = els.propFirmInput.value;
+          renderCanvas();
+          persistToLocalStorage();
+        });
+
+        els.sessionSelect.addEventListener("change", function () {
+          state.session = els.sessionSelect.value;
+          syncAll();
+        });
+
+        els.sideSelect.addEventListener("change", function () {
+          state.side = els.sideSelect.value;
+          syncAll();
+        });
+
+        els.contractsSelect.addEventListener("change", function () {
+          const val = Number(els.contractsSelect.value);
+          state.contracts = Math.min(5, Math.max(1, Math.round(val || 1)));
+          syncAll();
+        });
+
+        ["entry", "exit", "stop"].forEach(function (field) {
+          const inputEl = els[field + "Input"];
+          inputEl.addEventListener("input", function () {
+            const val = Number(inputEl.value);
+            if (Number.isFinite(val)) {
+              state[field] = val;
+              saveCurrentAssetSnapshot();
+              renderCanvas();
+              persistToLocalStorage();
+            }
+          });
+        });
+
+        els.btnPrevMonth.addEventListener("click", function () {
+          state.calendarViewDate = new Date(
+            state.calendarViewDate.getFullYear(),
+            state.calendarViewDate.getMonth() - 1,
+            1
+          );
+          renderCalendar();
+        });
+
+        els.btnNextMonth.addEventListener("click", function () {
+          state.calendarViewDate = new Date(
+            state.calendarViewDate.getFullYear(),
+            state.calendarViewDate.getMonth() + 1,
+            1
+          );
+          renderCalendar();
+        });
+
+        els.hidePnlToggle.addEventListener("change", function () {
+          state.hidePnl = Boolean(els.hidePnlToggle.checked);
+          saveCurrentAssetSnapshot();
+          renderCanvas();
+          persistToLocalStorage();
+        });
+
+        els.hideStatsToggle.addEventListener("change", function () {
+          state.hideStats = Boolean(els.hideStatsToggle.checked);
+          saveCurrentAssetSnapshot();
+          renderCanvas();
+          persistToLocalStorage();
+        });
+
+        els.layoutButtons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const mode = btn.getAttribute("data-layout");
+            if (["2x2", "row4", "bracket"].includes(mode)) {
+              state.layout = mode;
+              syncAll();
+            }
+          });
+        });
+
+        els.bgZoomSlider.addEventListener("input", function () {
+          const pct = Number(els.bgZoomSlider.value) || 108;
+          state.bgZoom = Math.min(2.5, Math.max(1.0, pct / 100));
+          els.bgZoomValue.textContent = `${pct}%`;
+          saveCurrentAssetSnapshot();
+          renderCanvas();
+          persistToLocalStorage();
+        });
+
+        els.bgPanXSlider.addEventListener("input", function () {
+          const px = Number(els.bgPanXSlider.value) || 0;
+          state.panX = Math.min(540, Math.max(-540, px));
+          els.bgPanXValue.textContent = `${state.panX > 0 ? "+" : ""}${Math.round(state.panX)}px`;
+          saveCurrentAssetSnapshot();
+          renderCanvas();
+          persistToLocalStorage();
+        });
+
+        els.btnNudgeLeft.addEventListener("click", function () {
+          state.panX = Math.max(-540, Math.round((state.panX || 0) - 24));
+          syncAll();
+        });
+
+        els.btnNudgeRight.addEventListener("click", function () {
+          state.panX = Math.min(540, Math.round((state.panX || 0) + 24));
+          syncAll();
+        });
+
+        els.btnResetPhotoTransform.addEventListener("click", function () {
+          state.bgZoom = 1.08;
+          state.panX = 0;
+          state.panY = 0;
+          syncAll();
+          showStatus("Reset photo zoom and sideways position.");
+        });
+
+        els.avatarFileInput.addEventListener("change", async function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const dataUrl = await readFileAsDataUrl(file);
+          if (dataUrl) {
+            state.avatarDataUrl = dataUrl;
+            loadImage(dataUrl, function (img) {
+              state.avatarImg = img;
+              syncAll();
+              showStatus("Updated custom profile avatar.");
+            });
+          }
+          e.target.value = "";
+        });
+
+        els.btnResetAvatar.addEventListener("click", function () {
+          state.avatarDataUrl = defaultAvatarDataUrl;
+          loadImage(defaultAvatarDataUrl, function (img) {
+            state.avatarImg = img;
+            syncAll();
+            showStatus("Restored default [MGC] DECODED avatar.");
+          });
+        });
+
+        els.bgFileInput.addEventListener("change", async function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const dataUrl = await readFileAsDataUrl(file);
+          if (dataUrl) {
+            applyBackgroundDataUrl(dataUrl, `Loaded backdrop "${file.name}".`);
+          }
+          e.target.value = "";
+        });
+
+        els.canvasDropZone.addEventListener("dragover", function (e) {
+          e.preventDefault();
+          els.canvasDropZone.classList.add("border-[#a7c957]");
+        });
+        els.canvasDropZone.addEventListener("dragleave", function () {
+          els.canvasDropZone.classList.remove("border-[#a7c957]");
+        });
+        els.canvasDropZone.addEventListener("drop", async function (e) {
+          e.preventDefault();
+          els.canvasDropZone.classList.remove("border-[#a7c957]");
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (!file || !file.type || !file.type.startsWith("image/")) {
+            showStatus("Drop an image file to set the backdrop.", true);
+            return;
+          }
+          const dataUrl = await readFileAsDataUrl(file);
+          if (dataUrl) {
+            applyBackgroundDataUrl(dataUrl, `Set dropped image "${file.name}" as backdrop.`);
+          }
+        });
+
+        els.galleryUploadInput.addEventListener("change", async function (e) {
+          if (e.target.files && e.target.files.length) {
+            try {
+              await addGalleryImages(e.target.files);
+            } catch (err) {
+              showStatus("Could not save images to Gallery.", true);
+            }
+          }
+          e.target.value = "";
+        });
+
+        els.btnToggleGallery.addEventListener("click", function () {
+          galleryOpen = !galleryOpen;
+          els.galleryPanel.classList.toggle("hidden", !galleryOpen);
+          els.galleryToggleLabel.textContent = galleryOpen ? "CLOSE" : "OPEN";
+          renderGallery();
+        });
+
+        els.greenTintToggle.addEventListener("change", function () {
+          state.greenTint = Boolean(els.greenTintToggle.checked);
+          renderCanvas();
+          persistToLocalStorage();
+        });
+
+        els.overlayOpacitySlider.addEventListener("input", function () {
+          const pct = Number(els.overlayOpacitySlider.value) || 52;
+          state.overlayOpacity = Math.min(0.88, Math.max(0.2, pct / 100));
+          els.overlayOpacityValue.textContent = `${pct}%`;
+          renderCanvas();
+          persistToLocalStorage();
+        });
+
+        function startPan(clientX, clientY) {
+          if (!state.bgImg) return;
+          isDraggingBg = true;
+          dragStartX = clientX;
+          dragStartY = clientY;
+          dragOrigPanX = state.panX;
+          dragOrigPanY = state.panY;
+        }
+
+        function movePan(clientX, clientY) {
+          if (!isDraggingBg) return;
+          const rect = els.canvas.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const scaleX = CANVAS_W / rect.width;
+          const scaleY = CANVAS_H / rect.height;
+          state.panX = Math.min(540, Math.max(-540, dragOrigPanX + (clientX - dragStartX) * scaleX));
+          state.panY = Math.min(540, Math.max(-540, dragOrigPanY + (clientY - dragStartY) * scaleY));
+          const px = Math.round(state.panX);
+          els.bgPanXSlider.value = String(px);
+          els.bgPanXValue.textContent = `${px > 0 ? "+" : ""}${px}px`;
+          renderCanvas();
+        }
+
+        function endPan() {
+          if (!isDraggingBg) return;
+          isDraggingBg = false;
+          persistToLocalStorage();
+        }
+
+        els.canvas.addEventListener("mousedown", function (e) {
+          startPan(e.clientX, e.clientY);
+        });
+        window.addEventListener("mousemove", function (e) {
+          movePan(e.clientX, e.clientY);
+        });
+        window.addEventListener("mouseup", endPan);
+
+        els.canvas.addEventListener(
+          "touchstart",
+          function (e) {
+            if (e.touches && e.touches.length === 1) {
+              startPan(e.touches[0].clientX, e.touches[0].clientY);
+            }
+          },
+          { passive: true }
+        );
+        window.addEventListener(
+          "touchmove",
+          function (e) {
+            if (isDraggingBg && e.touches && e.touches.length === 1) {
+              movePan(e.touches[0].clientX, e.touches[0].clientY);
+            }
+          },
+          { passive: true }
+        );
+        window.addEventListener("touchend", endPan);
+
+        els.btnDownloadPng.addEventListener("click", triggerDownloadPng);
+        els.btnCopyImage.addEventListener("click", triggerCopyImage);
+        els.btnModalDownloadPng.addEventListener("click", triggerDownloadPng);
+        els.btnModalCopyImage.addEventListener("click", triggerCopyImage);
+      }
+
+      loadFromLocalStorage();
+      bindEvents();
+      syncAll();
+      loadGallery();
+
+      loadImage(state.avatarDataUrl || defaultAvatarDataUrl, function (img) {
+        state.avatarImg = img;
+        renderCanvas();
+      });
+
+      loadImage(state.bgDataUrl || defaultAtmosphericBackdropUrl, function (img) {
+        state.bgImg = img;
+        renderCanvas();
+      });
+    })();
+  </script>
+</body>
+</html>
