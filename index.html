@@ -81,7 +81,7 @@
       </button>
       <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#292831] border border-terminal-700 font-mono text-[11px] font-semibold text-[#a7c957]">
         <span class="w-1.5 h-1.5 rounded-full bg-[#a7c957]"></span>
-        1080×1350 · 4:5
+        <span id="headerRatioBadge">1080×1350 · 4:5</span>
       </span>
     </div>
   </header>
@@ -94,11 +94,11 @@
     aria-modal="true"
     aria-labelledby="previewModalTitle"
   >
-    <div class="w-full max-w-[620px] rounded-2xl bg-terminal-900 border border-[#a7c957]/40 p-4 sm:p-5 shadow-2xl space-y-4 max-h-[95vh] overflow-y-auto">
+    <div class="w-full max-w-[680px] rounded-2xl bg-terminal-900 border border-[#a7c957]/40 p-4 sm:p-5 shadow-2xl space-y-4 max-h-[95vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <div>
           <h3 id="previewModalTitle" class="font-mono text-sm font-extrabold text-[#a7c957]">
-            1080×1350 RECAP PREVIEW
+            <span id="modalRatioTitle">1080×1350</span> RECAP PREVIEW
           </h3>
           <p id="previewModalMeta" class="font-mono text-xs text-slate-400"></p>
         </div>
@@ -111,10 +111,10 @@
         </button>
       </div>
 
-      <div class="w-full aspect-[4/5] rounded-xl overflow-hidden bg-[#191624] border border-terminal-700">
+      <div id="modalPreviewFrame" class="w-full aspect-[4/5] rounded-xl overflow-hidden bg-[#191624] border border-terminal-700">
         <img
           id="modalPreviewImage"
-          alt="Full 1080x1350 recap card preview"
+          alt="Full recap card preview"
           class="w-full h-full object-contain block"
         />
       </div>
@@ -186,19 +186,44 @@
             <option value="MYM">MYM — DOW</option>
             <option value="6B">6B — Pound</option>
             <option value="6E">6E — Euro</option>
+            <option value="BTC">BTC — Bitcoin</option>
+            <option value="ETH">ETH — Ethereum</option>
           </select>
         </div>
 
         <div class="grid grid-cols-1 gap-3">
           <div>
-            <label for="frameworkInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
-              Framework Line
-            </label>
+            <div class="flex items-center justify-between mb-1">
+              <label for="contractsSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Contracts / Lots
+              </label>
+              <button
+                id="btnToggleManualContracts"
+                type="button"
+                class="text-[10px] font-mono font-bold text-[#a7c957] hover:underline cursor-pointer"
+                title="Switch between 1-5 dropdown and manual decimal box"
+              >
+                Manual
+              </button>
+            </div>
+            <select
+              id="contractsSelect"
+              class="w-full rounded-xl bg-[#292831] border border-terminal-600/80 focus:border-[#a7c957] focus:outline-none px-2.5 py-2 text-xs font-mono font-bold text-slate-100 cursor-pointer"
+            >
+              <option value="1" selected>1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
             <input
-              id="frameworkInput"
-              type="text"
-              class="w-full rounded-xl bg-[#292831] border border-terminal-600/80 focus:border-[#a7c957] focus:outline-none px-3 py-2 text-xs font-medium text-slate-100"
-              placeholder="Quarterly Theory / 7H Profiles"
+              id="contractsInput"
+              type="number"
+              min="0.01"
+              step="any"
+              value="1"
+              placeholder="0.20"
+              class="hidden w-full rounded-xl bg-[#292831] border border-terminal-600/80 focus:border-[#a7c957] focus:outline-none px-2.5 py-2 text-xs font-mono font-bold text-slate-100"
             />
           </div>
 
@@ -213,9 +238,21 @@
               placeholder="Traders Launch $100k / Pip Farm $50k"
             />
           </div>
+
+          <div>
+            <label for="frameworkInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+              Framework Line
+            </label>
+            <input
+              id="frameworkInput"
+              type="text"
+              class="w-full rounded-xl bg-[#292831] border border-terminal-600/80 focus:border-[#a7c957] focus:outline-none px-3 py-2 text-xs font-medium text-slate-100"
+              placeholder="Quarterly Theory / 7H Profiles"
+            />
+          </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label for="sessionSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
               Session
@@ -242,22 +279,6 @@
             >
               <option value="LONG">LONG</option>
               <option value="SHORT">SHORT</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="contractsSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
-              Contracts
-            </label>
-            <select
-              id="contractsSelect"
-              class="w-full rounded-xl bg-[#292831] border border-terminal-600/80 focus:border-[#a7c957] focus:outline-none px-2.5 py-2 text-xs font-mono font-bold text-slate-100 cursor-pointer"
-            >
-              <option value="1" selected>1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-              <option value="5">5</option>
             </select>
           </div>
         </div>
@@ -391,6 +412,24 @@
           </button>
         </div>
 
+        <div class="space-y-1.5 pt-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Aspect Ratio</span>
+            <span id="ratioSpecLabel" class="font-mono text-[10px] font-bold text-[#a7c957]">1080×1350</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-ratio="4:5" class="ratio-btn px-2 py-2 rounded-xl border text-[11px] font-mono font-bold transition cursor-pointer">
+              4:5 Card
+            </button>
+            <button type="button" data-ratio="1:1" class="ratio-btn px-2 py-2 rounded-xl border text-[11px] font-mono font-bold transition cursor-pointer">
+              1:1 Square
+            </button>
+            <button type="button" data-ratio="16:9" class="ratio-btn px-2 py-2 rounded-xl border text-[11px] font-mono font-bold transition cursor-pointer">
+              16:9 Wide
+            </button>
+          </div>
+        </div>
+
         <!-- Profile Avatar Controls -->
         <div class="pt-2 border-t border-terminal-700/70 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -486,6 +525,14 @@
               <input id="bgPanXSlider" type="range" min="-540" max="540" step="2" class="w-full cursor-pointer" />
             </div>
 
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                <span>Up &amp; Down Movement (Pan Y)</span>
+                <span id="bgPanYValue" class="font-mono text-[#a7c957]">0px</span>
+              </div>
+              <input id="bgPanYSlider" type="range" min="-540" max="540" step="2" class="w-full cursor-pointer" />
+            </div>
+
             <div class="grid grid-cols-3 gap-1.5 pt-0.5">
               <button id="btnNudgeLeft" type="button" class="px-2 py-1.5 rounded-lg bg-[#292831] hover:bg-terminal-700 border border-terminal-600/70 font-mono text-[11px] font-bold text-slate-200 cursor-pointer">
                 ← Left
@@ -495,6 +542,15 @@
               </button>
               <button id="btnNudgeRight" type="button" class="px-2 py-1.5 rounded-lg bg-[#292831] hover:bg-terminal-700 border border-terminal-600/70 font-mono text-[11px] font-bold text-slate-200 cursor-pointer">
                 Right →
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btnNudgeUp" type="button" class="px-2 py-1.5 rounded-lg bg-[#292831] hover:bg-terminal-700 border border-terminal-600/70 font-mono text-[11px] font-bold text-slate-200 cursor-pointer">
+                ↑ Up
+              </button>
+              <button id="btnNudgeDown" type="button" class="px-2 py-1.5 rounded-lg bg-[#292831] hover:bg-terminal-700 border border-terminal-600/70 font-mono text-[11px] font-bold text-slate-200 cursor-pointer">
+                ↓ Down
               </button>
             </div>
           </div>
@@ -555,8 +611,7 @@
             Open Preview
           </button>
         </div>
-
-        <div class="relative w-full aspect-[4/5] rounded-2xl overflow-hidden bg-[#1e1a29] border border-[#5c6b35]/65">
+        <div id="canvasAspectFrame" class="relative w-full aspect-[4/5] rounded-2xl overflow-hidden bg-[#1e1a29] border border-[#5c6b35]/65 transition-all">
           <canvas
             id="recapCanvas"
             class="w-full h-full block cursor-grab active:cursor-grabbing touch-none"
@@ -573,8 +628,14 @@
     (function () {
       "use strict";
 
-      const CANVAS_W = 1080;
-      const CANVAS_H = 1350;
+      const RATIO_SPECS = {
+        "4:5": { w: 1080, h: 1350, cssAspect: "4 / 5" },
+        "1:1": { w: 1080, h: 1080, cssAspect: "1 / 1" },
+        "16:9": { w: 1600, h: 900, cssAspect: "16 / 9" }
+      };
+
+      let CANVAS_W = RATIO_SPECS["4:5"].w;
+      let CANVAS_H = RATIO_SPECS["4:5"].h;
       const LIME = "#a7c957";
       const WIN_LIME = "#a6c954";
       const LOSS_CORAL = "#e88488";
@@ -591,7 +652,9 @@
         MNQ: { code: "MNQ", symbolBelow: "", tickSize: 0.25, tickValue: 0.5, decimals: 2, defaultFee: 1.74, defaults: { side: "LONG", entry: 24310.5, exit: 24380.5, stop: 24275.5, contracts: 1, session: "NY AM", hideStats: false, hidePnl: false, bgZoom: 1.08, panX: 0, panY: 0 } },
         MYM: { code: "MYM", symbolBelow: "", tickSize: 1.0, tickValue: 0.5, decimals: 0, defaultFee: 1.74, defaults: { side: "LONG", entry: 48620, exit: 48780, stop: 48540, contracts: 1, session: "NY AM", hideStats: false, hidePnl: false, bgZoom: 1.08, panX: 0, panY: 0 } },
         "6B": { code: "6B", symbolBelow: "Pound", tickSize: 0.0001, tickValue: 6.25, decimals: 4, defaultFee: 4, defaults: { side: "LONG", entry: 1.294, exit: 1.3005, stop: 1.2908, contracts: 1, session: "London", hideStats: false, hidePnl: false, bgZoom: 1.08, panX: 0, panY: 0 } },
-        "6E": { code: "6E", symbolBelow: "Euro", tickSize: 0.00005, tickValue: 6.25, decimals: 5, defaultFee: 4, defaults: { side: "SHORT", entry: 1.1125, exit: 1.1065, stop: 1.1155, contracts: 1, session: "London", hideStats: false, hidePnl: false, bgZoom: 1.08, panX: 0, panY: 0 } }
+        "6E": { code: "6E", symbolBelow: "Euro", tickSize: 0.00005, tickValue: 6.25, decimals: 5, defaultFee: 4, defaults: { side: "SHORT", entry: 1.1125, exit: 1.1065, stop: 1.1155, contracts: 1, session: "London", hideStats: false, hidePnl: false, bgZoom: 1.08, panX: 0, panY: 0 } },
+        BTC: { code: "BTC", symbolBelow: "BTC", tickSize: 0.01, tickValue: 0.01, decimals: 2, defaultFee: 23.45, defaults: { side: "LONG", entry: 46846.02, exit: 48320.00, stop: 45946.02, contracts: 1, session: "NY AM", hideStats: false, hidePnl: false, bgZoom: 1.08, panX: 0, panY: 0 } },
+        ETH: { code: "ETH", symbolBelow: "ETH", tickSize: 0.01, tickValue: 0.01, decimals: 3, defaultFee: 0.76, defaults: { side: "LONG", entry: 1496.179, exit: 1600.013, stop: 1458.6, contracts: 1, session: "NY AM", hideStats: false, hidePnl: false, bgZoom: 1.08, panX: 0, panY: 0 } }
       };
 
       const ASSET_KEYS = Object.keys(ASSETS);
@@ -661,6 +724,7 @@
         asset: "MGC",
         framework: "Quarterly Theory / 7H Profiles",
         propFirm: "Traders Launch $100k / Pip Farm $50k",
+        ratio: "4:5",
         layout: "row4",
         hideStats: false,
         hidePnl: false,
@@ -690,6 +754,8 @@
         btnOpenPreviewModal: document.getElementById("btnOpenPreviewModal"),
         btnExpandPreview: document.getElementById("btnExpandPreview"),
         previewModal: document.getElementById("previewModal"),
+        modalRatioTitle: document.getElementById("modalRatioTitle"),
+        modalPreviewFrame: document.getElementById("modalPreviewFrame"),
         btnClosePreviewModal: document.getElementById("btnClosePreviewModal"),
         previewModalMeta: document.getElementById("previewModalMeta"),
         modalPreviewImage: document.getElementById("modalPreviewImage"),
@@ -705,6 +771,8 @@
         sessionSelect: document.getElementById("sessionSelect"),
         sideSelect: document.getElementById("sideSelect"),
         contractsSelect: document.getElementById("contractsSelect"),
+        contractsInput: document.getElementById("contractsInput"),
+        btnToggleManualContracts: document.getElementById("btnToggleManualContracts"),
         entryInput: document.getElementById("entryInput"),
         exitInput: document.getElementById("exitInput"),
         stopInput: document.getElementById("stopInput"),
@@ -719,6 +787,10 @@
         hidePnlToggle: document.getElementById("hidePnlToggle"),
         hideStatsToggle: document.getElementById("hideStatsToggle"),
         layoutButtons: Array.from(document.querySelectorAll(".layout-btn")),
+        ratioButtons: Array.from(document.querySelectorAll(".ratio-btn")),
+        headerRatioBadge: document.getElementById("headerRatioBadge"),
+        ratioSpecLabel: document.getElementById("ratioSpecLabel"),
+        canvasAspectFrame: document.getElementById("canvasAspectFrame"),
         avatarThumbPreview: document.getElementById("avatarThumbPreview"),
         avatarFileInput: document.getElementById("avatarFileInput"),
         btnResetAvatar: document.getElementById("btnResetAvatar"),
@@ -734,8 +806,12 @@
         bgZoomValue: document.getElementById("bgZoomValue"),
         bgPanXSlider: document.getElementById("bgPanXSlider"),
         bgPanXValue: document.getElementById("bgPanXValue"),
+        bgPanYSlider: document.getElementById("bgPanYSlider"),
+        bgPanYValue: document.getElementById("bgPanYValue"),
         btnNudgeLeft: document.getElementById("btnNudgeLeft"),
         btnNudgeRight: document.getElementById("btnNudgeRight"),
+        btnNudgeUp: document.getElementById("btnNudgeUp"),
+        btnNudgeDown: document.getElementById("btnNudgeDown"),
         btnResetPhotoTransform: document.getElementById("btnResetPhotoTransform"),
         greenTintToggle: document.getElementById("greenTintToggle"),
         overlayOpacitySlider: document.getElementById("overlayOpacitySlider"),
@@ -788,21 +864,29 @@
 
       function computeMetrics() {
         const assetSpec = ASSETS[state.asset] || ASSETS.MGC;
-        const contracts = Math.min(5, Math.max(1, Math.round(Number(state.contracts) || 1)));
+        const isPointAsset = state.asset === "BTC" || state.asset === "ETH";
+        const unitLabel = isPointAsset ? "POINTS" : "TICKS";
+        const contracts = Math.max(0.0001, Number(state.contracts) || 1);
         const dirSign = state.side === "LONG" ? 1 : -1;
         const entry = Number(state.entry) || 0;
         const exit = Number(state.exit) || 0;
         const stop = Number(state.stop) || 0;
-        const ticks = priceDiffToTicks((exit - entry) * dirSign, assetSpec.tickSize);
-        const riskTicks = Math.max(1, priceDiffToTicks(Math.abs(entry - stop), assetSpec.tickSize));
+        const ticks = isPointAsset
+          ? Math.round(Math.abs(exit - entry) * 100) / 100 * Math.sign((exit - entry) * dirSign || 1)
+          : priceDiffToTicks((exit - entry) * dirSign, assetSpec.tickSize);
+        const riskTicks = isPointAsset
+          ? Math.max(0.01, Math.abs(entry - stop))
+          : Math.max(1, priceDiffToTicks(Math.abs(entry - stop), assetSpec.tickSize));
         const rRounded = Math.round((ticks / riskTicks) * 100) / 100;
         const rText = `${rRounded < 0 ? "-" : "+"}${Math.abs(rRounded).toFixed(1)}R`;
         const feePerContract = Math.max(0, Number(state.feePerContract) || 0);
         const totalFees = roundMoney(feePerContract * contracts);
-        const pnl = roundMoney(ticks * assetSpec.tickValue * contracts - totalFees);
+        const pnl = isPointAsset
+          ? roundMoney(ticks * contracts - totalFees)
+          : roundMoney(ticks * assetSpec.tickValue * contracts - totalFees);
         const ticksRounded = Math.round(ticks * 100) / 100;
         const ticksFullText = `${ticksRounded < 0 ? "-" : "+"}${Math.abs(ticksRounded)}`;
-        return { assetSpec, contracts, feePerContract, totalFees, entry, exit, stop, ticks: ticksRounded, ticksFullText, rText, pnl, isWin: pnl >= 0 && rRounded >= 0 };
+        return { assetSpec, isPointAsset, unitLabel, contracts, feePerContract, totalFees, entry, exit, stop, ticks: ticksRounded, ticksFullText, rText, pnl, isWin: pnl >= 0 && rRounded >= 0 };
       }
 
       function saveCurrentAssetSnapshot() {
@@ -811,7 +895,8 @@
           entry: Number(state.entry) || 0,
           exit: Number(state.exit) || 0,
           stop: Number(state.stop) || 0,
-          contracts: Math.min(5, Math.max(1, Math.round(Number(state.contracts) || 1))),
+          contracts: Math.max(0.0001, Number(state.contracts) || 1),
+          manualContracts: Boolean(state.manualContracts),
           feePerContract: Math.max(0, Number(state.feePerContract) || 0),
           session: state.session,
           hideStats: Boolean(state.hideStats),
@@ -829,7 +914,10 @@
         state.entry = Number.isFinite(Number(saved.entry)) ? Number(saved.entry) : spec.defaults.entry;
         state.exit = Number.isFinite(Number(saved.exit)) ? Number(saved.exit) : spec.defaults.exit;
         state.stop = Number.isFinite(Number(saved.stop)) ? Number(saved.stop) : spec.defaults.stop;
-        state.contracts = Math.min(5, Math.max(1, Math.round(Number(saved.contracts) || 1)));
+        state.contracts = Math.max(0.0001, Number(saved.contracts) || 1);
+        state.manualContracts = typeof saved.manualContracts === "boolean"
+          ? saved.manualContracts
+          : (assetCode === "BTC" || assetCode === "ETH");
         state.feePerContract = Number.isFinite(Number(saved.feePerContract)) ? Math.max(0, Number(saved.feePerContract)) : spec.defaultFee;
         state.session = saved.session || spec.defaults.session;
         state.hideStats = Boolean(saved.hideStats);
@@ -846,6 +934,7 @@
             asset: state.asset,
             framework: state.framework,
             propFirm: state.propFirm,
+            ratio: state.ratio,
             layout: state.layout,
             hideStats: state.hideStats,
             hidePnl: state.hidePnl,
@@ -867,6 +956,7 @@
             if (p && typeof p === "object") {
               if (typeof p.framework === "string") state.framework = p.framework;
               if (typeof p.propFirm === "string") state.propFirm = p.propFirm;
+              if (RATIO_SPECS[p.ratio]) state.ratio = p.ratio;
               if (["2x2", "row4", "bracket"].includes(p.layout)) state.layout = p.layout;
               if (typeof p.hideStats === "boolean") state.hideStats = p.hideStats;
               if (typeof p.hidePnl === "boolean") state.hidePnl = p.hidePnl;
@@ -1133,7 +1223,16 @@
         els.propFirmInput.value = state.propFirm;
         els.sessionSelect.value = state.session;
         els.sideSelect.value = state.side;
-        els.contractsSelect.value = String(Math.min(5, Math.max(1, Math.round(Number(state.contracts) || 1))));
+        const useManual = Boolean(state.manualContracts);
+        els.contractsSelect.classList.toggle("hidden", useManual);
+        els.contractsInput.classList.toggle("hidden", !useManual);
+        els.btnToggleManualContracts.textContent = useManual ? "Dropdown" : "Manual";
+        if (useManual) {
+          els.contractsInput.value = String(state.contracts);
+        } else {
+          const rounded = Math.min(5, Math.max(1, Math.round(Number(state.contracts) || 1)));
+          els.contractsSelect.value = String(rounded);
+        }
         els.entryInput.value = String(state.entry);
         els.exitInput.value = String(state.exit);
         els.stopInput.value = String(state.stop);
@@ -1149,6 +1248,9 @@
         const panXRounded = Math.round(state.panX || 0);
         els.bgPanXSlider.value = String(panXRounded);
         els.bgPanXValue.textContent = `${panXRounded > 0 ? "+" : ""}${panXRounded}px`;
+        const panYRounded = Math.round(state.panY || 0);
+        els.bgPanYSlider.value = String(panYRounded);
+        els.bgPanYValue.textContent = `${panYRounded > 0 ? "+" : ""}${panYRounded}px`;
         els.overlayOpacitySlider.value = String(Math.round(state.overlayOpacity * 100));
         els.overlayOpacityValue.textContent = `${Math.round(state.overlayOpacity * 100)}%`;
         const activeAvatarSrc = state.avatarDataUrl || defaultAvatarDataUrl;
@@ -1157,6 +1259,19 @@
         els.layoutButtons.forEach(function (btn) {
           const isActive = btn.getAttribute("data-layout") === state.layout;
           btn.className = "layout-btn px-2 py-2 rounded-xl border text-[11px] font-mono font-bold transition cursor-pointer " + (isActive ? "bg-[#a7c957] text-[#14121d] border-[#a7c957]" : "bg-[#292831] text-slate-200 border-terminal-600/70 hover:bg-terminal-700");
+        });
+
+        const spec = RATIO_SPECS[state.ratio] || RATIO_SPECS["4:5"];
+        CANVAS_W = spec.w;
+        CANVAS_H = spec.h;
+        els.headerRatioBadge.textContent = `${spec.w}×${spec.h} · ${state.ratio}`;
+        els.ratioSpecLabel.textContent = `${spec.w}×${spec.h}`;
+        els.modalRatioTitle.textContent = `${spec.w}×${spec.h}`;
+        els.canvasAspectFrame.style.aspectRatio = spec.cssAspect;
+        els.modalPreviewFrame.style.aspectRatio = spec.cssAspect;
+        els.ratioButtons.forEach(function (btn) {
+          const isActive = btn.getAttribute("data-ratio") === state.ratio;
+          btn.className = "ratio-btn px-2 py-2 rounded-xl border text-[11px] font-mono font-bold transition cursor-pointer " + (isActive ? "bg-[#a7c957] text-[#14121d] border-[#a7c957]" : "bg-[#292831] text-slate-200 border-terminal-600/70 hover:bg-terminal-700");
         });
       }
 
@@ -1214,6 +1329,31 @@
         } else if (assetCode === "6E") {
           c.font = `800 ${Math.round(size * 0.68)}px "Inter", sans-serif`;
           c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("€", 0, 2);
+        } else if (assetCode === "BTC") {
+          c.font = `900 ${Math.round(size * 0.68)}px "Inter", sans-serif`;
+          c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("₿", 0, 3);
+        } else if (assetCode === "ETH") {
+          // Clean geometric Ethereum diamond logo matching the badge style
+          const topY = -s * 0.92;
+          const midY = s * 0.08;
+          const botY = s * 0.92;
+          const halfW = s * 0.56;
+          c.lineWidth = Math.max(3.5, size * 0.065);
+          c.beginPath();
+          c.moveTo(0, topY);
+          c.lineTo(halfW, midY - s * 0.1);
+          c.lineTo(0, midY + s * 0.18);
+          c.lineTo(-halfW, midY - s * 0.1);
+          c.closePath();
+          c.stroke();
+
+          c.beginPath();
+          c.moveTo(-halfW * 0.92, midY + s * 0.16);
+          c.lineTo(0, midY + s * 0.44);
+          c.lineTo(halfW * 0.92, midY + s * 0.16);
+          c.lineTo(0, botY);
+          c.closePath();
+          c.stroke();
         }
         c.restore();
       }
@@ -1234,13 +1374,27 @@
         c.fillStyle = bgColor; c.fill();
         c.strokeStyle = "rgba(255, 255, 255, 0.14)"; c.lineWidth = 2; c.stroke();
         c.fillStyle = textColor;
-        c.font = `800 ${fontSize}px "JetBrains Mono", monospace`;
+        const fittedSize = fitFontSize(c, text, fontSize, w - 36, 14, '800 {s}px "JetBrains Mono", monospace');
+        c.font = `800 ${fittedSize}px "JetBrains Mono", monospace`;
         c.textAlign = "center"; c.textBaseline = "middle";
-        c.fillText(text, x + w / 2, y + h / 2 + 1);
+        c.fillText(text, x + w / 2, y + h / 2 + 1, w - 24);
         c.restore();
       }
 
+      function fitFontSize(c, text, preferred, maxWidth, minSize, fontTemplate) {
+        let size = preferred;
+        c.font = fontTemplate.replace("{s}", String(size));
+        while (size > minSize && c.measureText(text).width > maxWidth) {
+          size -= 2;
+          c.font = fontTemplate.replace("{s}", String(size));
+        }
+        return size;
+      }
+
       function renderCanvas() {
+        const specRatio = RATIO_SPECS[state.ratio] || RATIO_SPECS["4:5"];
+        CANVAS_W = specRatio.w;
+        CANVAS_H = specRatio.h;
         if (els.canvas.width !== CANVAS_W || els.canvas.height !== CANVAS_H) {
           els.canvas.width = CANVAS_W;
           els.canvas.height = CANVAS_H;
@@ -1249,6 +1403,8 @@
         const spec = metrics.assetSpec;
         const accentColor = metrics.isWin ? WIN_LIME : LOSS_CORAL;
         const pillTextColor = metrics.isWin ? "#14121d" : "#1c1216";
+        const isWide = state.ratio === "16:9";
+        const isSquare = state.ratio === "1:1";
 
         ctx.fillStyle = "#171821";
         ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
@@ -1268,86 +1424,127 @@
         }
         ctx.fillStyle = `rgba(18, 17, 26, ${state.overlayOpacity.toFixed(2)})`;
         ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-        drawCornerBrackets(ctx, 42, 92, LIME);
+        drawCornerBrackets(ctx, isWide ? 28 : 42, isWide ? 68 : 92, LIME);
 
-        const padX = 82, topY = 82, avatarSize = 104, headerCenterY = topY + avatarSize / 2;
+        const padX = isWide ? 68 : 82;
+        const topY = isWide ? 54 : (isSquare ? 68 : 82);
+        const avatarSize = isWide ? 82 : (isSquare ? 94 : 104);
+        const headerCenterY = topY + avatarSize / 2;
         ctx.save();
-        roundRectPath(ctx, padX, topY, avatarSize, avatarSize, 24);
+        roundRectPath(ctx, padX, topY, avatarSize, avatarSize, 22);
         ctx.clip();
         if (state.avatarImg) ctx.drawImage(state.avatarImg, padX, topY, avatarSize, avatarSize);
         else { ctx.fillStyle = AVATAR_BG; ctx.fillRect(padX, topY, avatarSize, avatarSize); }
         ctx.restore();
 
-        const headerTextX = padX + avatarSize + 28;
-        ctx.textAlign = "left"; ctx.textBaseline = "middle";
-        ctx.font = '800 38px "JetBrains Mono", monospace'; ctx.fillStyle = LIME;
-        ctx.fillText("[MGC] DECODED", headerTextX, headerCenterY - 34);
-        ctx.font = '600 24px "JetBrains Mono", monospace'; ctx.fillStyle = "#f8fafc";
-        ctx.fillText(state.propFirm || "Traders Launch $100k / Pip Farm $50k", headerTextX, headerCenterY + 5);
-        ctx.font = '600 23px "JetBrains Mono", monospace'; ctx.fillStyle = "#f8fafc";
-        ctx.fillText(state.framework || "Quarterly Theory / 7H Profiles", headerTextX, headerCenterY + 37);
-
         const badgeX = CANVAS_W - padX - avatarSize;
-        roundRectPath(ctx, badgeX, topY, avatarSize, avatarSize, 24);
+        const headerTextX = padX + avatarSize + 24;
+        const headerMaxW = Math.max(200, badgeX - headerTextX - 24);
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        const brandSize = fitFontSize(ctx, "[MGC] DECODED", isWide ? 32 : 38, headerMaxW, 22, '800 {s}px "JetBrains Mono", monospace');
+        ctx.font = `800 ${brandSize}px "JetBrains Mono", monospace`; ctx.fillStyle = LIME;
+        ctx.fillText("[MGC] DECODED", headerTextX, headerCenterY - avatarSize * 0.32, headerMaxW);
+        ctx.font = `600 ${isWide ? 19 : 23}px "JetBrains Mono", monospace`; ctx.fillStyle = "#f8fafc";
+        ctx.fillText(state.propFirm || "Traders Launch $100k / Pip Farm $50k", headerTextX, headerCenterY + 3, headerMaxW);
+        ctx.font = `600 ${isWide ? 18 : 22}px "JetBrains Mono", monospace`; ctx.fillStyle = "#f8fafc";
+        ctx.fillText(state.framework || "Quarterly Theory / 7H Profiles", headerTextX, headerCenterY + avatarSize * 0.34, headerMaxW);
+
+        roundRectPath(ctx, badgeX, topY, avatarSize, avatarSize, 22);
         ctx.fillStyle = LIME; ctx.fill();
         drawCleanAssetSymbol(ctx, spec.code, badgeX + avatarSize / 2, topY + avatarSize / 2, avatarSize * 0.78, "#14121d");
         if (spec.symbolBelow) {
-          ctx.font = '800 22px "JetBrains Mono", monospace'; ctx.fillStyle = "#f8fafc";
+          ctx.font = `800 ${isWide ? 18 : 22}px "JetBrains Mono", monospace`; ctx.fillStyle = "#f8fafc";
           ctx.textAlign = "center"; ctx.textBaseline = "top";
-          ctx.fillText(spec.symbolBelow, badgeX + avatarSize / 2, topY + avatarSize + 10);
+          ctx.fillText(spec.symbolBelow, badgeX + avatarSize / 2, topY + avatarSize + 8);
         }
 
-        const heroY = state.hideStats ? 1130 : 945;
+        const areaW = CANVAS_W - padX * 2;
+        const bottomMargin = isWide ? 52 : (isSquare ? 68 : 84);
+        const statCards = [];
+        if (!state.hideStats) {
+          statCards.push({ label: "ENTRY", value: formatPrice(metrics.entry, spec.decimals), color: "#f8fafc" });
+          statCards.push({ label: "EXIT", value: formatPrice(metrics.exit, spec.decimals), color: "#f8fafc" });
+          statCards.push({ label: metrics.unitLabel, value: metrics.ticksFullText, color: accentColor });
+          if (!state.hidePnl) statCards.push({ label: "PNL", value: formatUsd(metrics.pnl), color: accentColor });
+        }
+
+        let statsBlockH = 0;
+        let statsTopY = CANVAS_H - bottomMargin;
+        if (!state.hideStats && statCards.length > 0) {
+          if (state.layout === "2x2") {
+            const rows = Math.ceil(statCards.length / 2);
+            const cardH = isWide ? 68 : (isSquare ? 82 : 92);
+            const gapY = isWide ? 12 : 18;
+            statsBlockH = rows * cardH + (rows - 1) * gapY;
+          } else if (state.layout === "bracket") {
+            const cardH = isWide ? 42 : (isSquare ? 48 : 52);
+            const gap = isWide ? 8 : 10;
+            statsBlockH = statCards.length * cardH + (statCards.length - 1) * gap;
+          } else {
+            statsBlockH = isWide ? 112 : (isSquare ? 132 : 148);
+          }
+          statsTopY = CANVAS_H - bottomMargin - statsBlockH;
+        }
+
+        const heroGapAboveStats = state.hideStats ? (isWide ? 90 : 120) : (isWide ? 56 : (isSquare ? 78 : 96));
+        const heroY = Math.max(topY + avatarSize + 150, statsTopY - heroGapAboveStats);
+        const stackW = isWide ? 220 : 240;
+        const stackX = CANVAS_W - padX - stackW;
+        const pillStackH = isWide ? 46 : 56;
+        const pillStackGap = isWide ? 10 : 14;
+        const stackTopY = heroY - (pillStackH * 2 + pillStackGap) / 2;
+        drawPill(ctx, stackX, stackTopY, stackW, pillStackH, "rgba(24, 27, 38, 0.80)", state.session.toUpperCase(), "#e2e8f0", isWide ? 21 : 25);
+        drawPill(ctx, stackX, stackTopY + pillStackH + pillStackGap, stackW, pillStackH, "rgba(24, 27, 38, 0.80)", formatSlashDate(state.selectedDateStr), "#e2e8f0", isWide ? 20 : 24);
+
+        const heroMaxW = Math.max(260, stackX - padX - 36);
         const pillText = `${spec.code}1! · ${state.side}`;
-        ctx.font = '800 30px "JetBrains Mono", monospace';
-        drawPill(ctx, padX, heroY - 186, Math.max(300, ctx.measureText(pillText).width + 76), 66, accentColor, pillText, pillTextColor, 30);
+        const pillH = isWide ? 54 : 66;
+        const pillW = Math.min(heroMaxW, Math.max(260, ctx.measureText(pillText).width + 76));
+        const heroFontPref = isWide ? 118 : (isSquare ? 156 : 184);
+        const heroFontSize = fitFontSize(ctx, pillText, heroFontPref, heroMaxW, 76, '900 {s}px "JetBrains Mono", monospace');
+        drawPill(ctx, padX, heroY - heroFontSize * 0.52 - pillH - 16, pillW, pillH, accentColor, pillText, pillTextColor, isWide ? 24 : 30);
 
         ctx.textAlign = "left"; ctx.textBaseline = "middle";
-        ctx.font = '900 184px "JetBrains Mono", monospace'; ctx.fillStyle = accentColor;
-        ctx.fillText(metrics.rText, padX - 4, heroY);
+        ctx.font = `900 ${heroFontSize}px "JetBrains Mono", monospace`; ctx.fillStyle = accentColor;
+        ctx.fillText(metrics.rText, padX - 2, heroY, heroMaxW);
 
         if (state.hideStats) {
           ctx.textAlign = "left"; ctx.textBaseline = "top";
-          ctx.font = '800 34px "JetBrains Mono", monospace'; ctx.fillStyle = accentColor;
-          ctx.fillText(`${metrics.ticksFullText} TICKS`, padX, heroY + 86);
+          ctx.font = `800 ${isWide ? 28 : 34}px "JetBrains Mono", monospace`; ctx.fillStyle = accentColor;
+          ctx.fillText(`${metrics.ticksFullText} ${metrics.unitLabel}`, padX, heroY + heroFontSize * 0.52 + 12, heroMaxW);
         }
 
-        const stackW = 240, stackX = CANVAS_W - padX - stackW, pillStackH = 56, pillStackGap = 14;
-        const stackTopY = heroY - (pillStackH * 2 + pillStackGap) / 2;
-        drawPill(ctx, stackX, stackTopY, stackW, pillStackH, "rgba(24, 27, 38, 0.80)", state.session.toUpperCase(), "#e2e8f0", 25);
-        drawPill(ctx, stackX, stackTopY + pillStackH + pillStackGap, stackW, pillStackH, "rgba(24, 27, 38, 0.80)", formatSlashDate(state.selectedDateStr), "#e2e8f0", 24);
-
-        if (!state.hideStats) {
-          const statCards = [
-            { label: "ENTRY", value: formatPrice(metrics.entry, spec.decimals), color: "#f8fafc" },
-            { label: "EXIT", value: formatPrice(metrics.exit, spec.decimals), color: "#f8fafc" },
-            { label: "TICKS", value: metrics.ticksFullText, color: accentColor }
-          ];
-          if (!state.hidePnl) statCards.push({ label: "PNL", value: formatUsd(metrics.pnl), color: accentColor });
-          const count = statCards.length, areaW = CANVAS_W - padX * 2;
+        if (!state.hideStats && statCards.length > 0) {
+          const count = statCards.length;
           if (state.layout === "2x2") {
-            const gapX = 24, gapY = 18, cardW = (areaW - gapX) / 2, cardH = 92, topGridY = 1094;
+            const gapX = 24;
+            const gapY = isWide ? 12 : 18;
+            const cardW = (areaW - gapX) / 2;
+            const cardH = isWide ? 68 : (isSquare ? 82 : 92);
             statCards.forEach(function (item, idx) {
-              const w = (count === 3 && idx === 2) ? areaW : cardW;
-              const x = (count === 3 && idx === 2) ? padX : padX + (idx % 2) * (cardW + gapX);
-              drawFrostedStatCard(ctx, x, topGridY + Math.floor(idx / 2) * (cardH + gapY), w, cardH, item.label, item.value, item.color, "split");
+              const isLastOdd = (count % 2 === 1 && idx === count - 1);
+              const w = isLastOdd ? areaW : cardW;
+              const x = isLastOdd ? padX : padX + (idx % 2) * (cardW + gapX);
+              const y = statsTopY + Math.floor(idx / 2) * (cardH + gapY);
+              drawFrostedStatCard(ctx, x, y, w, cardH, item.label, item.value, item.color, "split");
             });
           } else if (state.layout === "bracket") {
-            const cardH = 52, gap = 10, totalH = count * cardH + (count - 1) * gap;
-            const topStackY = (1076 + 4 * cardH + 3 * gap) - totalH;
+            const cardH = isWide ? 42 : (isSquare ? 48 : 52);
+            const gap = isWide ? 8 : 10;
             statCards.forEach(function (item, idx) {
-              drawFrostedStatCard(ctx, padX, topStackY + idx * (cardH + gap), areaW, cardH, item.label, item.value, item.color, "bracket");
+              drawFrostedStatCard(ctx, padX, statsTopY + idx * (cardH + gap), areaW, cardH, item.label, item.value, item.color, "bracket");
             });
           } else {
-            const gap = 20, cardW = (areaW - gap * (count - 1)) / count;
+            const gap = isWide ? 14 : 20;
+            const cardW = (areaW - gap * (count - 1)) / count;
             statCards.forEach(function (item, idx) {
-              drawFrostedStatCard(ctx, padX + idx * (cardW + gap), 1118, cardW, 148, item.label, item.value, item.color, "stack");
+              drawFrostedStatCard(ctx, padX + idx * (cardW + gap), statsTopY, cardW, statsBlockH, item.label, item.value, item.color, "stack");
             });
           }
         }
 
         const labelSuffix = spec.symbolBelow ? ` (${spec.symbolBelow})` : "";
-        const metaSummary = `${spec.code}${labelSuffix} · ${metrics.rText} · ${metrics.ticksFullText} TICKS`;
+        const metaSummary = `${spec.code}${labelSuffix} · ${metrics.rText} · ${metrics.ticksFullText} ${metrics.unitLabel} · ${state.ratio}`;
         els.previewMetaTag.textContent = metaSummary;
         if (!els.previewModal.classList.contains("hidden")) {
           els.previewModalMeta.textContent = `${metaSummary} · ${formatSlashDate(state.selectedDateStr)}`;
@@ -1362,21 +1559,33 @@
         c.strokeStyle = mode === "bracket" ? "rgba(167, 201, 87, 0.34)" : "rgba(148, 163, 184, 0.28)";
         c.lineWidth = 2; c.stroke();
         if (mode === "bracket") {
-          c.fillStyle = LIME; roundRectPath(c, x + 12, y + 12, 5, h - 24, 3); c.fill();
-          c.textAlign = "left"; c.textBaseline = "middle"; c.font = '700 20px "JetBrains Mono", monospace';
-          c.fillStyle = "rgba(226, 232, 240, 0.82)"; c.fillText(label, x + 32, y + h / 2 + 1);
-          c.textAlign = "right"; c.font = '800 27px "JetBrains Mono", monospace'; c.fillStyle = valueColor;
-          c.fillText(value, x + w - 26, y + h / 2 + 1);
+          c.fillStyle = LIME; roundRectPath(c, x + 12, y + 10, 5, h - 20, 3); c.fill();
+          c.textAlign = "left"; c.textBaseline = "middle";
+          const lblSize = fitFontSize(c, label, 20, w * 0.32, 14, '700 {s}px "JetBrains Mono", monospace');
+          c.font = `700 ${lblSize}px "JetBrains Mono", monospace`;
+          c.fillStyle = "rgba(226, 232, 240, 0.82)"; c.fillText(label, x + 32, y + h / 2 + 1, w * 0.32);
+          c.textAlign = "right";
+          const valSize = fitFontSize(c, value, 27, w - 120, 16, '800 {s}px "JetBrains Mono", monospace');
+          c.font = `800 ${valSize}px "JetBrains Mono", monospace`; c.fillStyle = valueColor;
+          c.fillText(value, x + w - 26, y + h / 2 + 1, w - 120);
         } else if (mode === "split") {
-          c.textAlign = "left"; c.textBaseline = "middle"; c.font = '700 20px "JetBrains Mono", monospace';
-          c.fillStyle = "rgba(226, 232, 240, 0.76)"; c.fillText(label, x + 26, y + h / 2 + 1);
-          c.textAlign = "right"; c.font = '800 32px "JetBrains Mono", monospace'; c.fillStyle = valueColor;
-          c.fillText(value, x + w - 26, y + h / 2 + 1);
+          c.textAlign = "left"; c.textBaseline = "middle";
+          const lblSize = fitFontSize(c, label, 20, w * 0.34, 14, '700 {s}px "JetBrains Mono", monospace');
+          c.font = `700 ${lblSize}px "JetBrains Mono", monospace`;
+          c.fillStyle = "rgba(226, 232, 240, 0.76)"; c.fillText(label, x + 24, y + h / 2 + 1, w * 0.34);
+          c.textAlign = "right";
+          const valSize = fitFontSize(c, value, 32, w * 0.56, 17, '800 {s}px "JetBrains Mono", monospace');
+          c.font = `800 ${valSize}px "JetBrains Mono", monospace`; c.fillStyle = valueColor;
+          c.fillText(value, x + w - 24, y + h / 2 + 1, w * 0.56);
         } else {
-          c.textAlign = "left"; c.textBaseline = "top"; c.font = '600 20px "JetBrains Mono", monospace';
-          c.fillStyle = "rgba(226, 232, 240, 0.84)"; c.fillText(label, x + 20, y + 22);
-          c.textBaseline = "bottom"; c.font = '800 34px "JetBrains Mono", monospace'; c.fillStyle = valueColor;
-          c.fillText(value, x + 20, y + h - 22);
+          c.textAlign = "left"; c.textBaseline = "top";
+          const lblSize = fitFontSize(c, label, 20, w - 36, 13, '600 {s}px "JetBrains Mono", monospace');
+          c.font = `600 ${lblSize}px "JetBrains Mono", monospace`;
+          c.fillStyle = "rgba(226, 232, 240, 0.84)"; c.fillText(label, x + 20, y + 18, w - 36);
+          c.textBaseline = "bottom";
+          const valSize = fitFontSize(c, value, 34, w - 36, 16, '800 {s}px "JetBrains Mono", monospace');
+          c.font = `800 ${valSize}px "JetBrains Mono", monospace`; c.fillStyle = valueColor;
+          c.fillText(value, x + 20, y + h - 18, w - 36);
         }
         c.restore();
       }
@@ -1387,7 +1596,7 @@
         renderCanvas();
         const metrics = computeMetrics(), spec = metrics.assetSpec;
         const labelSuffix = spec.symbolBelow ? ` (${spec.symbolBelow})` : "";
-        els.previewModalMeta.textContent = `${spec.code}${labelSuffix} · ${metrics.rText} · ${metrics.ticksFullText} TICKS · ${formatDisplayDateWithDay(state.selectedDateStr)}`;
+        els.previewModalMeta.textContent = `${spec.code}${labelSuffix} · ${metrics.rText} · ${metrics.ticksFullText} ${metrics.unitLabel} · ${formatDisplayDateWithDay(state.selectedDateStr)}`;
         try { els.modalPreviewImage.src = els.canvas.toDataURL("image/png"); } catch (err) { showStatus("Preview export blocked.", true); }
         els.previewModal.classList.remove("hidden");
       }
@@ -1442,7 +1651,24 @@
         els.propFirmInput.addEventListener("input", function () { state.propFirm = els.propFirmInput.value; renderCanvas(); persistToLocalStorage(); });
         els.sessionSelect.addEventListener("change", function () { state.session = els.sessionSelect.value; syncAll(); });
         els.sideSelect.addEventListener("change", function () { state.side = els.sideSelect.value; syncAll(); });
+        els.btnToggleManualContracts.addEventListener("click", function () {
+          state.manualContracts = !state.manualContracts;
+          if (!state.manualContracts) {
+            state.contracts = Math.min(5, Math.max(1, Math.round(Number(state.contracts) || 1)));
+          }
+          syncAll();
+        });
         els.contractsSelect.addEventListener("change", function () { state.contracts = Math.min(5, Math.max(1, Number(els.contractsSelect.value) || 1)); syncAll(); });
+        els.contractsInput.addEventListener("input", function () {
+          const v = Number(els.contractsInput.value);
+          if (Number.isFinite(v) && v > 0) {
+            state.contracts = v;
+            saveCurrentAssetSnapshot();
+            els.totalFeesBadge.textContent = `Total: $${roundMoney((Math.max(0, Number(state.feePerContract) || 0)) * v).toFixed(2)}`;
+            renderCanvas();
+            persistToLocalStorage();
+          }
+        });
 
         ["entry", "exit", "stop"].forEach(function (f) {
           els[f + "Input"].addEventListener("input", function () {
@@ -1473,11 +1699,20 @@
         els.layoutButtons.forEach(function (btn) {
           btn.addEventListener("click", function () { state.layout = btn.getAttribute("data-layout"); syncAll(); });
         });
+        els.ratioButtons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const ratio = btn.getAttribute("data-ratio");
+            if (RATIO_SPECS[ratio]) { state.ratio = ratio; syncAll(); }
+          });
+        });
 
         els.bgZoomSlider.addEventListener("input", function () { state.bgZoom = Math.min(2.5, Math.max(1.0, (Number(els.bgZoomSlider.value) || 108) / 100)); syncAll(); });
         els.bgPanXSlider.addEventListener("input", function () { state.panX = Math.min(540, Math.max(-540, Number(els.bgPanXSlider.value) || 0)); syncAll(); });
+        els.bgPanYSlider.addEventListener("input", function () { state.panY = Math.min(540, Math.max(-540, Number(els.bgPanYSlider.value) || 0)); syncAll(); });
         els.btnNudgeLeft.addEventListener("click", function () { state.panX = Math.max(-540, Math.round(state.panX - 24)); syncAll(); });
         els.btnNudgeRight.addEventListener("click", function () { state.panX = Math.min(540, Math.round(state.panX + 24)); syncAll(); });
+        els.btnNudgeUp.addEventListener("click", function () { state.panY = Math.max(-540, Math.round(state.panY - 24)); syncAll(); });
+        els.btnNudgeDown.addEventListener("click", function () { state.panY = Math.min(540, Math.round(state.panY + 24)); syncAll(); });
         els.btnResetPhotoTransform.addEventListener("click", function () { state.bgZoom = 1.08; state.panX = 0; state.panY = 0; syncAll(); });
 
         els.avatarFileInput.addEventListener("change", async function (e) {
