@@ -138,6 +138,9 @@
               <button id="btnLeftDefault" type="button" class="px-2 py-0.5 rounded bg-[#292831] hover:bg-[#353242] border border-[#a7c957]/50 font-mono text-[10px] font-bold text-[#a7c957] cursor-pointer">
                 Default (Full)
               </button>
+              <button id="btnLeftStandard" type="button" class="px-2 py-0.5 rounded bg-[#292831] hover:bg-[#353242] border border-[#474359] font-mono text-[10px] font-bold text-slate-200 cursor-pointer">
+                Standard
+              </button>
               <button id="btnLeftFill" type="button" class="px-2 py-0.5 rounded bg-[#292831] hover:bg-[#353242] border border-[#474359] font-mono text-[10px] font-bold text-slate-200 cursor-pointer">
                 Fill
               </button>
@@ -173,6 +176,9 @@
             <div class="flex items-center gap-1.5">
               <button id="btnRightDefault" type="button" class="px-2 py-0.5 rounded bg-[#292831] hover:bg-[#353242] border border-[#a7c957]/50 font-mono text-[10px] font-bold text-[#a7c957] cursor-pointer">
                 Default (Full)
+              </button>
+              <button id="btnRightStandard" type="button" class="px-2 py-0.5 rounded bg-[#292831] hover:bg-[#353242] border border-[#474359] font-mono text-[10px] font-bold text-slate-200 cursor-pointer">
+                Standard
               </button>
               <button id="btnRightFill" type="button" class="px-2 py-0.5 rounded bg-[#292831] hover:bg-[#353242] border border-[#474359] font-mono text-[10px] font-bold text-slate-200 cursor-pointer">
                 Fill
@@ -266,7 +272,7 @@
         return {
           img: null,
           label: label,
-          fitMode: "contain", // "contain" = full uncropped screenshot, "cover" = fill slot
+          fitMode: "cover", // "cover" = auto-zoom fill slot, "contain" = full uncropped screenshot
           zoom: 1.0,
           panX: 0,
           panY: 0
@@ -301,6 +307,7 @@
         cropHeaderToggle: document.getElementById("cropHeaderToggle"),
         dividerLineToggle: document.getElementById("dividerLineToggle"),
         btnLeftDefault: document.getElementById("btnLeftDefault"),
+        btnLeftStandard: document.getElementById("btnLeftStandard"),
         btnLeftFill: document.getElementById("btnLeftFill"),
         leftZoomSlider: document.getElementById("leftZoomSlider"),
         leftZoomVal: document.getElementById("leftZoomVal"),
@@ -309,6 +316,7 @@
         leftPanYSlider: document.getElementById("leftPanYSlider"),
         leftPanYVal: document.getElementById("leftPanYVal"),
         btnRightDefault: document.getElementById("btnRightDefault"),
+        btnRightStandard: document.getElementById("btnRightStandard"),
         btnRightFill: document.getElementById("btnRightFill"),
         rightZoomSlider: document.getElementById("rightZoomSlider"),
         rightZoomVal: document.getElementById("rightZoomVal"),
@@ -334,7 +342,7 @@
       }
 
       function syncFramingUI() {
-        function syncOne(slot, zoomEl, zoomLbl, panXEl, panXLbl, panYEl, panYLbl, defBtn, fillBtn) {
+        function syncOne(slot, zoomEl, zoomLbl, panXEl, panXLbl, panYEl, panYLbl, defBtn, stdBtn, fillBtn) {
           zoomEl.value = String(Math.round(slot.zoom * 100));
           zoomLbl.textContent = `${Math.round(slot.zoom * 100)}%`;
           panXEl.value = String(Math.round(slot.panX));
@@ -345,12 +353,14 @@
           const isDefault = slot.fitMode === "contain" && Math.abs(slot.zoom - 1.0) < 0.001 && slot.panX === 0 && slot.panY === 0;
           defBtn.className = "px-2 py-0.5 rounded border font-mono text-[10px] font-bold cursor-pointer " +
             (isDefault ? "bg-[#a7c957] text-[#14121d] border-[#a7c957]" : "bg-[#292831] hover:bg-[#353242] border-[#a7c957]/50 text-[#a7c957]");
+          stdBtn.className = "px-2 py-0.5 rounded border font-mono text-[10px] font-bold cursor-pointer " +
+            (slot.fitMode === "standard" ? "bg-[#a7c957] text-[#14121d] border-[#a7c957]" : "bg-[#292831] hover:bg-[#353242] border-[#474359] text-slate-200");
           fillBtn.className = "px-2 py-0.5 rounded border font-mono text-[10px] font-bold cursor-pointer " +
             (slot.fitMode === "cover" ? "bg-[#a7c957] text-[#14121d] border-[#a7c957]" : "bg-[#292831] hover:bg-[#353242] border-[#474359] text-slate-200");
         }
 
-        syncOne(state.left, els.leftZoomSlider, els.leftZoomVal, els.leftPanXSlider, els.leftPanXVal, els.leftPanYSlider, els.leftPanYVal, els.btnLeftDefault, els.btnLeftFill);
-        syncOne(state.right, els.rightZoomSlider, els.rightZoomVal, els.rightPanXSlider, els.rightPanXVal, els.rightPanYSlider, els.rightPanYVal, els.btnRightDefault, els.btnRightFill);
+        syncOne(state.left, els.leftZoomSlider, els.leftZoomVal, els.leftPanXSlider, els.leftPanXVal, els.leftPanYSlider, els.leftPanYVal, els.btnLeftDefault, els.btnLeftStandard, els.btnLeftFill);
+        syncOne(state.right, els.rightZoomSlider, els.rightZoomVal, els.rightPanXSlider, els.rightPanXVal, els.rightPanYSlider, els.rightPanYVal, els.btnRightDefault, els.btnRightStandard, els.btnRightFill);
       }
 
       function syncLayoutButtons() {
@@ -376,11 +386,12 @@
           const topTrim = state.trimBars ? Math.round(ih * 0.065) : 0;
           const botTrim = state.trimBars ? Math.round(ih * 0.065) : 0;
           const sy = topTrim;
-          const sh = Math.max(10, ih - topTrim - botTrim);
-
+          const sh = Math.max(1, ih - topTrim - botTrim);
+          const containScale = Math.min(w / iw, h / sh);
+          const coverScale = Math.max(w / iw, h / sh);
           const baseScale = slot.fitMode === "contain"
-            ? Math.min(w / iw, h / sh)
-            : Math.max(w / iw, h / sh);
+            ? containScale
+            : (slot.fitMode === "standard" ? (containScale + coverScale) * 0.5 : coverScale);
           const scale = baseScale * slot.zoom;
           const dw = iw * scale;
           const dh = sh * scale;
@@ -475,7 +486,7 @@
           img.onload = function () {
             const slot = side === "left" ? state.left : state.right;
             slot.img = img;
-            slot.fitMode = "contain";
+            slot.fitMode = "cover";
             slot.zoom = 1.0;
             slot.panX = 0;
             slot.panY = 0;
@@ -483,7 +494,7 @@
             else els.rightName.textContent = file.name;
             syncFramingUI();
             render();
-            notify(`Loaded ${side === "left" ? "Image 1" : "Image 2"} (Default full view).`);
+            notify(`Loaded ${side === "left" ? "Image 1" : "Image 2"} (Auto-zoomed fill).`);
           };
           img.src = e.target.result;
         };
@@ -606,6 +617,10 @@
         state.left.fitMode = "contain"; state.left.zoom = 1.0; state.left.panX = 0; state.left.panY = 0;
         syncFramingUI(); render();
       });
+      els.btnLeftStandard.addEventListener("click", function () {
+        state.left.fitMode = "standard"; state.left.zoom = 1.0; state.left.panX = 0; state.left.panY = 0;
+        syncFramingUI(); render();
+      });
       els.btnLeftFill.addEventListener("click", function () {
         state.left.fitMode = "cover"; state.left.zoom = 1.0; state.left.panX = 0; state.left.panY = 0;
         syncFramingUI(); render();
@@ -617,6 +632,10 @@
       // Right framing bindings
       els.btnRightDefault.addEventListener("click", function () {
         state.right.fitMode = "contain"; state.right.zoom = 1.0; state.right.panX = 0; state.right.panY = 0;
+        syncFramingUI(); render();
+      });
+      els.btnRightStandard.addEventListener("click", function () {
+        state.right.fitMode = "standard"; state.right.zoom = 1.0; state.right.panX = 0; state.right.panY = 0;
         syncFramingUI(); render();
       });
       els.btnRightFill.addEventListener("click", function () {

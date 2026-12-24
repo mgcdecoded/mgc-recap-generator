@@ -213,6 +213,19 @@
             </div>
           </div>
 
+          <div>
+            <label for="callout2Input" class="block text-[11px] font-mono font-bold text-slate-400 mb-1">
+              Tiny Callout #2 (Below Callout #1)
+            </label>
+            <input
+              id="callout2Input"
+              type="text"
+              value=""
+              placeholder="e.g. No BE · Binary SL/TP"
+              class="w-full rounded-xl bg-[#292831] border border-[#474359] px-3 py-2 font-mono text-xs text-slate-100"
+            />
+          </div>
+
           <label class="inline-flex items-center gap-2 text-xs font-mono text-slate-200 cursor-pointer">
             <input id="showHeaderToggle" type="checkbox" checked class="w-4 h-4 accent-[#a7c957]" />
             <span>Show [MGC] header &amp; asset icon</span>
@@ -304,7 +317,7 @@
       const state = {
         ratio: "4:5",
         img: null,
-        fitMode: "contain", // "contain" = full screenshot (no zoom/crop), "cover" = fill frame
+        fitMode: "cover", // "cover" = auto-zoom fill frame, "contain" = full screenshot
         zoom: 1.0,
         panX: 0,
         panY: 0,
@@ -316,6 +329,7 @@
         avatarImg: null,
         ticker: "$GC",
         callout: "10am sweep → FVG → SL",
+        callout2: "",
         darkFrame: true,
         invertLight: false
       };
@@ -329,6 +343,12 @@
         chartFileInput: document.getElementById("chartFileInput"),
         btnPasteChart: document.getElementById("btnPasteChart"),
         ratioButtons: Array.from(document.querySelectorAll(".ratio-btn")),
+        zoomSlider: document.getElementById("zoomSlider"),
+        zoomLabel: document.getElementById("zoomLabel"),
+        panXSlider: document.getElementById("panXSlider"),
+        panXLabel: document.getElementById("panXLabel"),
+        panYSlider: document.getElementById("panYSlider"),
+        panYLabel: document.getElementById("panYLabel"),
         btnDefaultFull: document.getElementById("btnDefaultFull"),
         btnFit: document.getElementById("btnFit"),
         btnCenter: document.getElementById("btnCenter"),
@@ -341,6 +361,7 @@
         showHeaderToggle: document.getElementById("showHeaderToggle"),
         tickerInput: document.getElementById("tickerInput"),
         calloutInput: document.getElementById("calloutInput"),
+        callout2Input: document.getElementById("callout2Input"),
         darkFrameToggle: document.getElementById("darkFrameToggle"),
         invertLightToggle: document.getElementById("invertLightToggle"),
         btnDownload: document.getElementById("btnDownload"),
@@ -375,6 +396,12 @@
           (isDefault
             ? "bg-[#a7c957] text-[#14121d] border-[#a7c957]"
             : "bg-[#292831] hover:bg-[#353242] border-[#474359] text-[#a7c957]");
+
+        els.btnFit.className =
+          "py-1.5 rounded-lg border font-mono text-[11px] font-bold cursor-pointer " +
+          (state.fitMode === "cover" && Math.abs(state.zoom - 1.0) < 0.001
+            ? "bg-[#a7c957] text-[#14121d] border-[#a7c957]"
+            : "bg-[#292831] hover:bg-[#353242] border-[#474359] text-slate-200");
 
         els.ratioButtons.forEach(function (btn) {
           const active = btn.getAttribute("data-ratio") === state.ratio;
@@ -579,38 +606,53 @@
           ctx.fillStyle = "#cbd5e1";
           ctx.fillText(state.framework || "Quarterly Theory / 7H Profiles", headerTextX, headerCenterY + 30);
 
-          const badgeX = spec.w - padX - avatarSize;
-          roundRect(ctx, badgeX, topY, avatarSize, avatarSize, 20);
+          const badgeSize = 86;
+          const badgeX = spec.w - padX - badgeSize;
+          roundRect(ctx, badgeX, topY, badgeSize, badgeSize, 20);
           ctx.fillStyle = "#a7c957";
           ctx.fill();
-          drawCleanAssetSymbol(
-            ctx,
-            assetSpec.code,
-            badgeX + avatarSize / 2,
-            topY + avatarSize / 2,
-            avatarSize * 0.78,
-            "#14121d"
-          );
-
+          drawCleanAssetSymbol(ctx, assetSpec.code, badgeX + badgeSize / 2, topY + badgeSize / 2, badgeSize * 0.78, "#14121d");
           if (assetSpec.symbolBelow) {
             ctx.font = '800 18px "JetBrains Mono", monospace';
             ctx.fillStyle = "#f8fafc";
             ctx.textAlign = "center";
             ctx.textBaseline = "top";
-            ctx.fillText(assetSpec.symbolBelow, badgeX + avatarSize / 2, topY + avatarSize + 8);
+            ctx.fillText(assetSpec.symbolBelow, badgeX + badgeSize / 2, topY + badgeSize + 8);
           }
         }
 
-        // Bottom Callout Pill
+        // Bottom Callout Pills
         const pillText = [state.ticker.trim(), state.callout.trim()].filter(Boolean).join(" · ");
+        const pill2Text = state.callout2.trim();
+        const ph = 48;
+        const gap = 10;
+        const px = 44;
+
+        if (pill2Text) {
+          ctx.save();
+          ctx.font = '700 22px "JetBrains Mono", monospace';
+          const tw2 = ctx.measureText(pill2Text).width;
+          const pw2 = Math.min(spec.w - 88, tw2 + 44);
+          const py2 = spec.h - ph - 44;
+          roundRect(ctx, px, py2, pw2, ph, 12);
+          ctx.fillStyle = "rgba(14, 16, 23, 0.88)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(167, 201, 87, 0.55)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = "#f8fafc";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(pill2Text, px + 22, py2 + ph / 2 + 1, pw2 - 44);
+          ctx.restore();
+        }
+
         if (pillText) {
           ctx.save();
           ctx.font = '700 22px "JetBrains Mono", monospace';
           const tw = ctx.measureText(pillText).width;
           const pw = Math.min(spec.w - 88, tw + 44);
-          const ph = 48;
-          const px = 44;
-          const py = spec.h - ph - 44;
+          const py = pill2Text ? (spec.h - ph * 2 - gap - 44) : (spec.h - ph - 44);
           roundRect(ctx, px, py, pw, ph, 12);
           ctx.fillStyle = "rgba(14, 16, 23, 0.88)";
           ctx.fill();
@@ -635,13 +677,13 @@
           const img = new Image();
           img.onload = function () {
             state.img = img;
-            state.fitMode = "contain";
+            state.fitMode = "cover";
             state.zoom = 1.0;
             state.panX = 0;
             state.panY = 0;
             syncUI();
             render();
-            notify(`Loaded "${file.name || "pasted chart"}" (Default full view)`);
+            notify(`Loaded "${file.name || "pasted chart"}" (Auto-zoomed fill)`);
           };
           img.onerror = function () {
             notify("Could not decode image.", true);
@@ -833,6 +875,11 @@
 
       els.calloutInput.addEventListener("input", function () {
         state.callout = els.calloutInput.value;
+        render();
+      });
+
+      els.callout2Input.addEventListener("input", function () {
+        state.callout2 = els.callout2Input.value;
         render();
       });
 
