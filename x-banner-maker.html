@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X Banner Exporter (1500×500) — [MGC] DECODED</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    body {
+      background: #14121d;
+      color: #f1f5f9;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+    }
+    .font-mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4 sm:p-6">
+  <div class="max-w-5xl mx-auto space-y-5">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-[#353242] pb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#292831] border border-[#a7c957]/60 flex items-center justify-center font-mono text-xs font-extrabold text-[#a7c957]">
+          [MGC]
+        </div>
+        <div>
+          <h1 class="font-mono text-base sm:text-lg font-extrabold text-white">
+            <span class="text-[#a7c957]">[MGC] DECODED</span> · X Banner Exporter
+          </h1>
+          <p class="text-xs font-mono text-slate-400">
+            1500 × 500 px · Safe-zone padded so nothing crops on desktop or mobile
+          </p>
+        </div>
+      </div>
+
+      <button
+        id="btnDownload"
+        type="button"
+        class="px-4 py-2.5 rounded-xl bg-[#a7c957] hover:bg-[#b9dc67] text-[#14121d] font-mono text-xs font-extrabold uppercase tracking-wider cursor-pointer transition shadow-lg shadow-[#a7c957]/15"
+      >
+        Download PNG (1500×500)
+      </button>
+    </header>
+
+    <!-- Canvas Preview -->
+    <section class="rounded-2xl bg-[#1b1826] border border-[#353242] p-3 sm:p-4 space-y-3 shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <span class="font-mono text-xs font-bold text-[#a7c957]">LIVE BANNER PREVIEW (3:1)</span>
+        <div class="flex flex-wrap items-center gap-3">
+          <label
+            for="logoFileInput"
+            class="px-3 py-1.5 rounded-lg bg-[#292831] hover:bg-[#353242] border border-[#a7c957]/50 font-mono text-xs font-bold text-[#a7c957] cursor-pointer transition"
+          >
+            Upload Your Logo PNG
+          </label>
+          <input id="logoFileInput" type="file" accept="image/*" class="hidden" />
+          <label class="inline-flex items-center gap-2 font-mono text-xs text-slate-300 cursor-pointer select-none">
+            <input id="toggleGuides" type="checkbox" class="w-4 h-4 accent-[#a7c957] cursor-pointer" />
+            <span>Show X safe-zone &amp; avatar guides (not exported)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="w-full rounded-xl overflow-hidden border border-[#474359] bg-[#292831]">
+        <canvas id="bannerCanvas" class="w-full h-auto block"></canvas>
+      </div>
+    </section>
+
+    <!-- Quick Text Controls -->
+    <section class="rounded-2xl bg-[#1b1826] border border-[#353242] p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="headlineLine1" class="block text-[11px] font-mono font-bold uppercase text-slate-400 mb-1">
+          Headline Line 1
+        </label>
+        <input
+          id="headlineLine1"
+          type="text"
+          value="Trading Gold, ES & CL"
+          class="w-full rounded-xl bg-[#292831] border border-[#474359] focus:border-[#a7c957] focus:outline-none px-3 py-2 text-xs font-semibold text-slate-100"
+        />
+      </div>
+
+      <div>
+        <label for="headlineLine2" class="block text-[11px] font-mono font-bold uppercase text-slate-400 mb-1">
+          Headline Line 2 (Accent)
+        </label>
+        <input
+          id="headlineLine2"
+          type="text"
+          value="with Quarterly Theory"
+          class="w-full rounded-xl bg-[#292831] border border-[#474359] focus:border-[#a7c957] focus:outline-none px-3 py-2 text-xs font-semibold text-[#a7c957]"
+        />
+      </div>
+
+      <div>
+        <label for="greenPills" class="block text-[11px] font-mono font-bold uppercase text-slate-400 mb-1">
+          Green Pills (comma separated)
+        </label>
+        <input
+          id="greenPills"
+          type="text"
+          value="Gold Futures, ES Futures, CL Futures"
+          class="w-full rounded-xl bg-[#292831] border border-[#474359] focus:border-[#a7c957] focus:outline-none px-3 py-2 text-xs font-mono text-slate-100"
+        />
+      </div>
+
+      <div>
+        <label for="outlinePills" class="block text-[11px] font-mono font-bold uppercase text-slate-400 mb-1">
+          Outlined Pills (comma separated)
+        </label>
+        <input
+          id="outlinePills"
+          type="text"
+          value="Quarterly Theory, 7H Profiles"
+          class="w-full rounded-xl bg-[#292831] border border-[#474359] focus:border-[#a7c957] focus:outline-none px-3 py-2 text-xs font-mono text-slate-100"
+        />
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const W = 1500;
+      const H = 500;
+      const BG = "#292831";
+      const LIME = "#a7c957";
+
+      const canvas = document.getElementById("bannerCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const headlineLine1 = document.getElementById("headlineLine1");
+      const headlineLine2 = document.getElementById("headlineLine2");
+      const greenPills = document.getElementById("greenPills");
+      const outlinePills = document.getElementById("outlinePills");
+      const toggleGuides = document.getElementById("toggleGuides");
+      const logoFileInput = document.getElementById("logoFileInput");
+      const btnDownload = document.getElementById("btnDownload");
+
+      let customLogoImg = null;
+
+      function roundRect(c, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + radius, y);
+        c.arcTo(x + w, y, x + w, y + h, radius);
+        c.arcTo(x + w, y + h, x, y + h, radius);
+        c.arcTo(x, y + h, x, y, radius);
+        c.arcTo(x, y, x + w, y, radius);
+        c.closePath();
+      }
+
+      function drawPillRow(items, startX, y, filled) {
+        let x = startX;
+        const h = 44;
+        const gap = 14;
+        ctx.font = '700 19px "Inter", sans-serif';
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+
+        items.forEach(function (label) {
+          const text = label.trim();
+          if (!text) return;
+          const tw = ctx.measureText(text).width;
+          const pw = tw + 34;
+
+          roundRect(ctx, x, y, pw, h, 10);
+          if (filled) {
+            ctx.fillStyle = LIME;
+            ctx.fill();
+            ctx.fillStyle = "#181622";
+          } else {
+            ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(167, 201, 87, 0.55)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = "#e2e8f0";
+          }
+
+          ctx.fillText(text, x + 17, y + h / 2 + 1);
+          x += pw + gap;
+        });
+      }
+
+      function renderBanner(includeGuides) {
+        canvas.width = W;
+        canvas.height = H;
+
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, "#23212c");
+        grad.addColorStop(0.55, BG);
+        grad.addColorStop(1, "#1e1c26");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.028)";
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < W; gx += 60) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+        }
+        for (let gy = 0; gy < H; gy += 60) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+        }
+
+        const leftX = 360;
+        const line1 = headlineLine1.value || "Trading Gold, ES & CL";
+        const line2 = headlineLine2.value || "with Quarterly Theory";
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+
+        ctx.font = '800 50px "Inter", sans-serif';
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(line1, leftX, 98);
+
+        ctx.fillStyle = LIME;
+        ctx.fillText(line2, leftX, 160);
+
+        const greenList = (greenPills.value || "").split(",").filter(Boolean);
+        const outlineList = (outlinePills.value || "").split(",").filter(Boolean);
+        drawPillRow(greenList, leftX, 248, true);
+        drawPillRow(outlineList, leftX, 306, false);
+
+        const markX = 1175;
+        const markY = 250;
+
+        if (customLogoImg) {
+          const boxSize = 270;
+          const iw = customLogoImg.naturalWidth || customLogoImg.width;
+          const ih = customLogoImg.naturalHeight || customLogoImg.height;
+          if (iw > 0 && ih > 0) {
+            const scale = Math.min(boxSize / iw, boxSize / ih);
+            const dw = iw * scale;
+            const dh = ih * scale;
+            ctx.save();
+            roundRect(ctx, markX - dw / 2, markY - dh / 2, dw, dh, 24);
+            ctx.clip();
+            ctx.drawImage(customLogoImg, markX - dw / 2, markY - dh / 2, dw, dh);
+            ctx.restore();
+          }
+        } else {
+          const bw = 228;
+          const bh = 122;
+          const cy = markY - 18;
+
+          ctx.save();
+          ctx.strokeStyle = LIME;
+          ctx.lineWidth = 12;
+          ctx.lineCap = "square";
+
+          ctx.beginPath();
+          ctx.moveTo(markX - bw / 2 + 24, cy - bh / 2);
+          ctx.lineTo(markX - bw / 2, cy - bh / 2);
+          ctx.lineTo(markX - bw / 2, cy + bh / 2);
+          ctx.lineTo(markX - bw / 2 + 24, cy + bh / 2);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(markX + bw / 2 - 24, cy - bh / 2);
+          ctx.lineTo(markX + bw / 2, cy - bh / 2);
+          ctx.lineTo(markX + bw / 2, cy + bh / 2);
+          ctx.lineTo(markX + bw / 2 - 24, cy + bh / 2);
+          ctx.stroke();
+
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = '900 64px "JetBrains Mono", monospace';
+          ctx.fillStyle = "#e6f7ea";
+          ctx.fillText("MGC", markX, cy + 3);
+
+          ctx.font = '800 24px "JetBrains Mono", monospace';
+          ctx.fillStyle = "#dcfce7";
+          ctx.fillText("D E C O D E D", markX, cy + 92);
+          ctx.restore();
+        }
+
+        if (includeGuides) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(251, 191, 36, 0.7)";
+          ctx.setLineDash([8, 6]);
+          ctx.lineWidth = 2;
+          ctx.strokeRect(140, 40, W - 280, H - 80);
+
+          ctx.beginPath();
+          ctx.arc(170, 430, 125, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(244, 63, 94, 0.16)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(244, 63, 94, 0.7)";
+          ctx.stroke();
+
+          ctx.fillStyle = "#fde68a";
+          ctx.font = '700 14px "JetBrains Mono", monospace';
+          ctx.textAlign = "left";
+          ctx.fillText("SAFE AREA (140px L/R pad)", 152, 58);
+          ctx.restore();
+        }
+      }
+
+      [headlineLine1, headlineLine2, greenPills, outlinePills, toggleGuides].forEach(function (el) {
+        el.addEventListener("input", function () { renderBanner(toggleGuides.checked); });
+        el.addEventListener("change", function () { renderBanner(toggleGuides.checked); });
+      });
+
+      logoFileInput.addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            customLogoImg = img;
+            renderBanner(toggleGuides.checked);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      btnDownload.addEventListener("click", function () {
+        renderBanner(false);
+        const link = document.createElement("a");
+        link.download = "mgc-decoded-x-banner-1500x500.png";
+        link.href = canvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        renderBanner(toggleGuides.checked);
+      });
+
+      renderBanner(false);
+    })();
+  </script>
+</body>
+</html>
